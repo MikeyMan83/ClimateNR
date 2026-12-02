@@ -1,0 +1,2583 @@
+[
+  {
+    "id": "4158a6db1a01f479",
+    "type": "tab",
+    "label": "Climate",
+    "disabled": false,
+    "info": "",
+    "env": []
+  },
+  {
+    "id": "92e9c8afad5b1e02",
+    "type": "group",
+    "z": "4158a6db1a01f479",
+    "name": "Klimaat Woonkamer",
+    "style": {
+      "label": true
+    },
+    "nodes": [
+      "b6d1158caedf2f19",
+      "be95e62d3b512ecc",
+      "903856b900ad218b",
+      "2ea7d0b5ec0b9dfe",
+      "4e1816a8982bcf82",
+      "83dba5a4edba6138",
+      "02b199e04eb4eeef",
+      "bb68181089803dca",
+      "f13f51b601d118be",
+      "4f15722087d132bf",
+      "ee76dc428d7e1579",
+      "6083b042d1bf2092",
+      "61cf448c44734b95",
+      "fb7186378c574f69",
+      "fca3f1c5fa1f4edc",
+      "8b9ed38c52f3a4df",
+      "fc406fac5c4569dc",
+      "95e71fd76f272899",
+      "570bb5a7708ed806"
+    ],
+    "x": 34,
+    "y": 559,
+    "w": 1182,
+    "h": 382
+  },
+  {
+    "id": "dee625601741602b",
+    "type": "group",
+    "z": "4158a6db1a01f479",
+    "name": "Klimaat Badkamer",
+    "style": {
+      "label": true
+    },
+    "nodes": [
+      "ef140ae02043d52d",
+      "17900b825d9a34b1",
+      "0fea65c5eb2f81b4",
+      "fa744bffa924408b",
+      "4383d775587dbebb"
+    ],
+    "x": 34,
+    "y": 1099,
+    "w": 1052,
+    "h": 142
+  },
+  {
+    "id": "fda8cd13c3bd24ca",
+    "type": "group",
+    "z": "4158a6db1a01f479",
+    "name": "Klimaat Slaapkamer",
+    "style": {
+      "label": true
+    },
+    "nodes": [
+      "f381c58476d5a0df",
+      "6628863bec242fce",
+      "a81cab6a8d89b57d",
+      "0cddc6fc817d3070"
+    ],
+    "x": 34,
+    "y": 1259,
+    "w": 872,
+    "h": 142
+  },
+  {
+    "id": "3e2aec1e567395b5",
+    "type": "group",
+    "z": "4158a6db1a01f479",
+    "name": "Weerinformatie",
+    "style": {
+      "label": true
+    },
+    "nodes": [
+      "5bb48226c0d0aa58",
+      "211dd365de9bd7be",
+      "1a48aedc1dea6edb",
+      "0466073145406777",
+      "2b5f90168104156b",
+      "1a85457c1e267503",
+      "fb8574157cd8c013",
+      "858030629cbc43e9",
+      "d80123d77e2abca0",
+      "656772f9309ef7ea",
+      "e5ce9837cdaed83e",
+      "3b7508292f831647",
+      "f0556cd2fb75c2e1",
+      "f158f20182dfa7d7",
+      "b810a953d2241a88",
+      "0750629ff55b363f"
+    ],
+    "x": 54,
+    "y": 79,
+    "w": 1372,
+    "h": 282
+  },
+  {
+    "id": "591cebce81ee4bf4",
+    "type": "group",
+    "z": "4158a6db1a01f479",
+    "name": "Stroomverbruik Domoticz",
+    "style": {
+      "label": true
+    },
+    "nodes": [
+      "75764cbd8030347a",
+      "7d8993e9875a8e5e",
+      "99093bbed61cdc7e",
+      "30a49651a111fd4e",
+      "5524f85c2eb03f5c",
+      "c998eae1a13675a6",
+      "b85bc3998730c003",
+      "156c3f921ef81c04",
+      "15496449d52d5401"
+    ],
+    "x": 34,
+    "y": 339,
+    "w": 1212,
+    "h": 202
+  },
+  {
+    "id": "e7a1e99972d45958",
+    "type": "group",
+    "z": "4158a6db1a01f479",
+    "name": "Klimaat Gym",
+    "style": {
+      "label": true
+    },
+    "nodes": [
+      "f9065e74cc4c2b68",
+      "af53be5c3f930b28",
+      "6c1c9b2996ba9572",
+      "40cdac91c2d6f078"
+    ],
+    "x": 34,
+    "y": 1579,
+    "w": 852,
+    "h": 142
+  },
+  {
+    "id": "420b8c96574a2284",
+    "type": "group",
+    "z": "4158a6db1a01f479",
+    "name": "Klimaat 2e Verdieping",
+    "style": {
+      "label": true
+    },
+    "nodes": [
+      "8902af02c2873af1",
+      "0ed924959a2e3407",
+      "7958de4eeea7b1d2",
+      "4db521d157110b86",
+      "1f1795b6a80f1146"
+    ],
+    "x": 34,
+    "y": 1739,
+    "w": 872,
+    "h": 162
+  },
+  {
+    "id": "a91ecebfe5c8e501",
+    "type": "group",
+    "z": "4158a6db1a01f479",
+    "name": "Klimaat Kinderkamer",
+    "style": {
+      "label": true
+    },
+    "nodes": [
+      "eca781ae2315324d",
+      "d960e8699480f8a4",
+      "81a10e4de0328a2a",
+      "e1a87c51ebee1ab8"
+    ],
+    "x": 34,
+    "y": 1419,
+    "w": 872,
+    "h": 142
+  },
+  {
+    "id": "3fee5a7d7c708e86",
+    "type": "group",
+    "z": "4158a6db1a01f479",
+    "name": "Aansturing ventilatie",
+    "style": {
+      "label": true
+    },
+    "nodes": [
+      "9a43413efc876ad0",
+      "c272e65a28015314",
+      "ba83535f370b719b",
+      "8b21b51e643ca6a2",
+      "15a1b87cf1858c5a",
+      "61723505720f57e1",
+      "5d2ca7d3c6091997",
+      "5726d425457f0b6f",
+      "9edb8d182955eabe",
+      "7698f85b0bd53988",
+      "696454602d32b139",
+      "one_hour_timer",
+      "mqtt_scene_003",
+      "mqtt_scene_004",
+      "set_manual_on",
+      "set_manual_off",
+      "note_logic",
+      "c496de6f2f969aef",
+      "29f8bbf4c2dc01bc",
+      "ha_vent_disc_inject",
+      "ha_vent_test",
+      "ha_vent_status_fn",
+      "ha_vent_route",
+      "ha_vent_set_laag",
+      "ha_vent_mqtt",
+      "ha_vent_override_in"
+    ],
+    "x": 1474,
+    "y": 639,
+    "w": 1352,
+    "h": 1097
+  },
+  {
+    "id": "e11e395809ffeeaa",
+    "type": "ui_spacer",
+    "z": "4158a6db1a01f479",
+    "name": "spacer",
+    "group": "a2e65bc36447190d",
+    "order": 7,
+    "width": 6,
+    "height": 1
+  },
+  {
+    "id": "f7052620bb07dad8",
+    "type": "ui_spacer",
+    "z": "4158a6db1a01f479",
+    "name": "spacer",
+    "group": "a2e65bc36447190d",
+    "order": 8,
+    "width": 6,
+    "height": 1
+  },
+  {
+    "id": "75764cbd8030347a",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "591cebce81ee4bf4",
+    "name": "",
+    "topic": "domoticz/out/Stroom",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 440,
+    "wires": [
+      [
+        "99093bbed61cdc7e",
+        "c998eae1a13675a6",
+        "15496449d52d5401"
+      ]
+    ]
+  },
+  {
+    "id": "7d8993e9875a8e5e",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "591cebce81ee4bf4",
+    "name": "Debug usage",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 590,
+    "y": 380,
+    "wires": []
+  },
+  {
+    "id": "99093bbed61cdc7e",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "591cebce81ee4bf4",
+    "name": "Filter usage",
+    "rules": [
+      {
+        "t": "move",
+        "p": "payload.svalue5",
+        "pt": "msg",
+        "to": "payload",
+        "tot": "msg"
+      },
+      {
+        "t": "set",
+        "p": "topic",
+        "pt": "msg",
+        "to": "PowerUsage",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 410,
+    "y": 420,
+    "wires": [
+      [
+        "7d8993e9875a8e5e",
+        "30a49651a111fd4e"
+      ]
+    ]
+  },
+  {
+    "id": "30a49651a111fd4e",
+    "type": "link out",
+    "z": "4158a6db1a01f479",
+    "g": "591cebce81ee4bf4",
+    "name": "P1 verbruik",
+    "mode": "link",
+    "links": [
+      "9d14f9dbabd85620"
+    ],
+    "x": 805,
+    "y": 420,
+    "wires": []
+  },
+  {
+    "id": "5524f85c2eb03f5c",
+    "type": "comment",
+    "z": "4158a6db1a01f479",
+    "g": "591cebce81ee4bf4",
+    "name": "Inhoud mqtt bericht P1 meter",
+    "info": "svalue1 = usage high tariff (kWh)\nsvalue2 = usage low tariff (kWh)\nsvalue3 = delivery high tariff (kWh)\nsvalue4 = delivery low tariff (kWh)\nsvalue5 = current usage (Watt)\nsvalue6 = current delivery (Watt)",
+    "x": 1100,
+    "y": 420,
+    "wires": []
+  },
+  {
+    "id": "c998eae1a13675a6",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "591cebce81ee4bf4",
+    "name": "Filter delivery",
+    "rules": [
+      {
+        "t": "move",
+        "p": "payload.svalue6",
+        "pt": "msg",
+        "to": "payload",
+        "tot": "msg"
+      },
+      {
+        "t": "set",
+        "p": "topic",
+        "pt": "msg",
+        "to": "PowerDelivery",
+        "tot": "str"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 410,
+    "y": 460,
+    "wires": [
+      [
+        "b85bc3998730c003",
+        "156c3f921ef81c04"
+      ]
+    ]
+  },
+  {
+    "id": "b85bc3998730c003",
+    "type": "link out",
+    "z": "4158a6db1a01f479",
+    "g": "591cebce81ee4bf4",
+    "name": "P1 levering",
+    "mode": "link",
+    "links": [
+      "25b5c6c2e35987ca"
+    ],
+    "x": 805,
+    "y": 460,
+    "wires": []
+  },
+  {
+    "id": "156c3f921ef81c04",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "591cebce81ee4bf4",
+    "name": "Debug delivery",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 600,
+    "y": 500,
+    "wires": []
+  },
+  {
+    "id": "15496449d52d5401",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "591cebce81ee4bf4",
+    "name": "Debug P1",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 360,
+    "y": 380,
+    "wires": []
+  },
+  {
+    "id": "5bb48226c0d0aa58",
+    "type": "openweathermap in",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "name": "OpenWeatherMap",
+    "wtype": "current",
+    "lon": "",
+    "lat": "",
+    "city": "Benthuizen",
+    "country": "NL",
+    "language": "nl",
+    "x": 170,
+    "y": 200,
+    "wires": [
+      [
+        "211dd365de9bd7be",
+        "1a48aedc1dea6edb",
+        "1a85457c1e267503",
+        "656772f9309ef7ea",
+        "f158f20182dfa7d7"
+      ]
+    ]
+  },
+  {
+    "id": "211dd365de9bd7be",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "name": "debug 122",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 520,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "b6d1158caedf2f19",
+    "type": "link out",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "Woonkamer Shelly HT Humidity",
+    "mode": "link",
+    "links": [
+      "865f73de46d93700"
+    ],
+    "x": 995,
+    "y": 780,
+    "wires": []
+  },
+  {
+    "id": "1a48aedc1dea6edb",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "name": "Windsnelheid",
+    "func": "var Wind_PV = {};\nWind_PV = parseFloat(msg.payload.windspeed.toFixed(1));\n\nglobal.set('Sunscreen.Wind_PV', Wind_PV, \"file\");\n   \nmsg.payload = Wind_PV;\nmsg.topic = \"Sunscreen.Wind_PV\";\n\nreturn msg\n",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 530,
+    "y": 180,
+    "wires": [
+      [
+        "0466073145406777",
+        "d80123d77e2abca0",
+        "3b7508292f831647",
+        "f0556cd2fb75c2e1"
+      ]
+    ]
+  },
+  {
+    "id": "0466073145406777",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "name": "debug 158",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 730,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "2b5f90168104156b",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "name": "debug 159",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1310,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "1a85457c1e267503",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "payload.windspeed",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 530,
+    "y": 320,
+    "wires": [
+      [
+        "fb8574157cd8c013"
+      ]
+    ]
+  },
+  {
+    "id": "fb8574157cd8c013",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "name": "debug 161",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 800,
+    "y": 320,
+    "wires": []
+  },
+  {
+    "id": "858030629cbc43e9",
+    "type": "ui_chart",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "name": "",
+    "group": "85e909c93386b7a6",
+    "order": 3,
+    "width": 14,
+    "height": 5,
+    "label": "Windsnelheid",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm",
+    "interpolate": "linear",
+    "nodata": "",
+    "dot": false,
+    "ymin": "",
+    "ymax": "",
+    "removeOlder": "24",
+    "removeOlderPoints": "",
+    "removeOlderUnit": "3600",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#1f77b4",
+      "#aec7e8",
+      "#ff7f0e",
+      "#2ca02c",
+      "#98df8a",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "className": "",
+    "x": 1080,
+    "y": 180,
+    "wires": [
+      [
+        "2b5f90168104156b"
+      ]
+    ]
+  },
+  {
+    "id": "d80123d77e2abca0",
+    "type": "ui_text",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "group": "cdd6bc3a70d5012e",
+    "order": 3,
+    "width": 0,
+    "height": 0,
+    "name": "",
+    "label": "Windsnelheid",
+    "format": "{{msg.payload}} m/s",
+    "layout": "row-spread",
+    "className": "",
+    "x": 1080,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "656772f9309ef7ea",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "name": "Sunrise and Sunset",
+    "func": "var sunrise = new Date(msg.payload.sunrise * 1000).toLocaleTimeString('nl-NL', { timeZone: 'Europe/Amsterdam', hour: 'numeric', minute: 'numeric' });\nvar sunset = new Date(msg.payload.sunset * 1000).toLocaleTimeString('nl-NL', { timeZone: 'Europe/Amsterdam', hour: 'numeric', minute: 'numeric' });\n\nglobal.set('Sunrise', new Date(msg.payload.sunrise * 1000), \"file\");\nglobal.set('Sunset', new Date(msg.payload.sunset * 1000), \"file\");\n\nmsg.payload = \"Sunrise: \" + sunrise + \" | Sunset: \" + sunset;\n\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 530,
+    "y": 260,
+    "wires": [
+      [
+        "e5ce9837cdaed83e"
+      ]
+    ]
+  },
+  {
+    "id": "e5ce9837cdaed83e",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "name": "debug 168",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 850,
+    "y": 260,
+    "wires": []
+  },
+  {
+    "id": "3b7508292f831647",
+    "type": "smooth",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "name": "",
+    "property": "payload",
+    "action": "mean",
+    "count": "2",
+    "round": "1",
+    "mult": "single",
+    "reduce": false,
+    "x": 830,
+    "y": 180,
+    "wires": [
+      [
+        "858030629cbc43e9"
+      ]
+    ]
+  },
+  {
+    "id": "f0556cd2fb75c2e1",
+    "type": "link out",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "name": "Link Out Wind",
+    "mode": "link",
+    "links": [],
+    "x": 735,
+    "y": 200,
+    "wires": []
+  },
+  {
+    "id": "be95e62d3b512ecc",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "Woonkamer Vocht",
+    "topic": "shellies/ShellyWallDisplay2xi-Woonkamer/status/humidity:0",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 780,
+    "wires": [
+      [
+        "83dba5a4edba6138",
+        "f13f51b601d118be",
+        "ee76dc428d7e1579"
+      ]
+    ]
+  },
+  {
+    "id": "903856b900ad218b",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "debug 198",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 900,
+    "y": 740,
+    "wires": []
+  },
+  {
+    "id": "2ea7d0b5ec0b9dfe",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "Woonkamer Temperatuur",
+    "topic": "shellies/ShellyWallDisplayx2i-Woonkamer/status/temperature:0",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 170,
+    "y": 660,
+    "wires": [
+      [
+        "02b199e04eb4eeef",
+        "4f15722087d132bf",
+        "fc406fac5c4569dc"
+      ]
+    ]
+  },
+  {
+    "id": "4e1816a8982bcf82",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "debug 199",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 800,
+    "y": 600,
+    "wires": []
+  },
+  {
+    "id": "83dba5a4edba6138",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "payload.rh",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 620,
+    "y": 780,
+    "wires": [
+      [
+        "903856b900ad218b",
+        "b6d1158caedf2f19"
+      ]
+    ]
+  },
+  {
+    "id": "02b199e04eb4eeef",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "payload.tC",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 610,
+    "y": 660,
+    "wires": [
+      [
+        "4e1816a8982bcf82",
+        "8b9ed38c52f3a4df"
+      ]
+    ]
+  },
+  {
+    "id": "bb68181089803dca",
+    "type": "link out",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "Woonkamer Shelly HT Temp",
+    "mode": "link",
+    "links": [
+      "258b2cfa45727e1d",
+      "73bf30cdf65e98ac"
+    ],
+    "x": 1175,
+    "y": 660,
+    "wires": []
+  },
+  {
+    "id": "9592eda4804d5a4a",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "name": "",
+    "topic": "domoticz/in",
+    "qos": "2",
+    "datatype": "auto-detect",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 170,
+    "y": 1960,
+    "wires": [
+      [
+        "004c110f4c464c0e",
+        "52542aa2939dc416"
+      ]
+    ]
+  },
+  {
+    "id": "7db0bf99c926f2a5",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "name": "debug 203",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 910,
+    "y": 1960,
+    "wires": []
+  },
+  {
+    "id": "004c110f4c464c0e",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "function 34",
+    "func": "if (msg.payload.idx = '71') \n{\n    return msg\n};\n",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 450,
+    "y": 1960,
+    "wires": [
+      [
+        "7db0bf99c926f2a5"
+      ]
+    ]
+  },
+  {
+    "id": "52542aa2939dc416",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "name": "debug 204",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 450,
+    "y": 2040,
+    "wires": []
+  },
+  {
+    "id": "f13f51b601d118be",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "debug 238",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 530,
+    "y": 740,
+    "wires": []
+  },
+  {
+    "id": "4f15722087d132bf",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "debug 239",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 440,
+    "y": 600,
+    "wires": []
+  },
+  {
+    "id": "ef140ae02043d52d",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "dee625601741602b",
+    "name": "Badkamer Vocht",
+    "topic": "shellies/shellyplusht-badkamer/status/humidity:0",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 1200,
+    "wires": [
+      [
+        "17900b825d9a34b1"
+      ]
+    ]
+  },
+  {
+    "id": "17900b825d9a34b1",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "dee625601741602b",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "#:(file)::Climate.Bathroom.Humidity",
+        "pt": "global",
+        "to": "payload.rh",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 690,
+    "y": 1200,
+    "wires": [
+      [
+        "4383d775587dbebb",
+        "9a43413efc876ad0"
+      ]
+    ]
+  },
+  {
+    "id": "ee76dc428d7e1579",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "#:(file)::Climate.Livingroom.Humidity",
+        "pt": "global",
+        "to": "payload.rh",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 690,
+    "y": 820,
+    "wires": [
+      [
+        "9a43413efc876ad0"
+      ]
+    ]
+  },
+  {
+    "id": "a51fd090f7fd4828",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "name": "",
+    "topic": "zwave/19/37/1/targetValue",
+    "qos": "2",
+    "datatype": "auto-detect",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 210,
+    "y": 2100,
+    "wires": [
+      [
+        "f9e287e3d0ab6ace"
+      ]
+    ]
+  },
+  {
+    "id": "f9e287e3d0ab6ace",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "name": "debug 248",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 470,
+    "y": 2100,
+    "wires": []
+  },
+  {
+    "id": "6083b042d1bf2092",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "Woonkamer Thermostaat Setpoint",
+    "topic": "shellies/ShellyWallDisplayx2i-Woonkamer/status/thermostat:0",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 200,
+    "y": 900,
+    "wires": [
+      [
+        "61cf448c44734b95",
+        "fb7186378c574f69"
+      ]
+    ]
+  },
+  {
+    "id": "61cf448c44734b95",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "debug 273",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 530,
+    "y": 860,
+    "wires": []
+  },
+  {
+    "id": "fb7186378c574f69",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "payload",
+        "pt": "msg",
+        "to": "payload.target_C",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 620,
+    "y": 900,
+    "wires": [
+      [
+        "fca3f1c5fa1f4edc"
+      ]
+    ]
+  },
+  {
+    "id": "fca3f1c5fa1f4edc",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "debug 274",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 850,
+    "y": 860,
+    "wires": []
+  },
+  {
+    "id": "8b9ed38c52f3a4df",
+    "type": "smooth",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "",
+    "property": "payload",
+    "action": "mean",
+    "count": "5",
+    "round": "1",
+    "mult": "single",
+    "reduce": true,
+    "x": 1040,
+    "y": 660,
+    "wires": [
+      [
+        "95e71fd76f272899",
+        "bb68181089803dca"
+      ]
+    ]
+  },
+  {
+    "id": "0fea65c5eb2f81b4",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "dee625601741602b",
+    "name": "Badkamer Temperatuur",
+    "topic": "shellies/shellyplusht-badkamer/status/temperature:0",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 160,
+    "y": 1140,
+    "wires": [
+      [
+        "fa744bffa924408b"
+      ]
+    ]
+  },
+  {
+    "id": "fa744bffa924408b",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "dee625601741602b",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "#:(file)::Climate.Bathroom.Temperature",
+        "pt": "global",
+        "to": "payload.tC",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 700,
+    "y": 1140,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "f381c58476d5a0df",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "fda8cd13c3bd24ca",
+    "name": "Slaapkamer Vocht",
+    "topic": "shellies/shellyplusht-slaapkamer/status/humidity:0",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 1360,
+    "wires": [
+      [
+        "6628863bec242fce"
+      ]
+    ]
+  },
+  {
+    "id": "6628863bec242fce",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "fda8cd13c3bd24ca",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "#:(file)::Climate.Bedroom.Humidity",
+        "pt": "global",
+        "to": "payload.rh",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 710,
+    "y": 1360,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "a81cab6a8d89b57d",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "fda8cd13c3bd24ca",
+    "name": "Slaapkamer Temperatuur",
+    "topic": "shellies/shellyplusht-slaapkamer/status/temperature:0",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 170,
+    "y": 1300,
+    "wires": [
+      [
+        "0cddc6fc817d3070"
+      ]
+    ]
+  },
+  {
+    "id": "0cddc6fc817d3070",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "fda8cd13c3bd24ca",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "#:(file)::Climate.Bedroom.Temperature",
+        "pt": "global",
+        "to": "payload.tC",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 720,
+    "y": 1300,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "f9065e74cc4c2b68",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "e7a1e99972d45958",
+    "name": "Kinderkamer Vocht",
+    "topic": "shellies/shellyplusht-gym/status/humidity:0",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 1680,
+    "wires": [
+      [
+        "af53be5c3f930b28"
+      ]
+    ]
+  },
+  {
+    "id": "af53be5c3f930b28",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "e7a1e99972d45958",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "#:(file)::Climate.Gym.Humidity",
+        "pt": "global",
+        "to": "payload.rh",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 690,
+    "y": 1680,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "6c1c9b2996ba9572",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "e7a1e99972d45958",
+    "name": "Gym Temperatuur",
+    "topic": "shellies/shellyplusht-gym/status/temperature:0",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 1620,
+    "wires": [
+      [
+        "40cdac91c2d6f078"
+      ]
+    ]
+  },
+  {
+    "id": "40cdac91c2d6f078",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "e7a1e99972d45958",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "#:(file)::Climate.Gym.Temperature",
+        "pt": "global",
+        "to": "payload.tC",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 710,
+    "y": 1620,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "8902af02c2873af1",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "420b8c96574a2284",
+    "name": "2e verdieping Vocht",
+    "topic": "shellies/shellyplusht-2everdieping/status/humidity:0",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 1860,
+    "wires": [
+      [
+        "0ed924959a2e3407"
+      ]
+    ]
+  },
+  {
+    "id": "0ed924959a2e3407",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "420b8c96574a2284",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "#:(file)::Climate.2ndfloor.Humidity",
+        "pt": "global",
+        "to": "payload.rh",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 700,
+    "y": 1860,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "7958de4eeea7b1d2",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "420b8c96574a2284",
+    "name": "2e verdieping Temperatuur",
+    "topic": "shellies/shellyplusht-2everdieping/status/temperature:0",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 170,
+    "y": 1800,
+    "wires": [
+      [
+        "4db521d157110b86",
+        "1f1795b6a80f1146"
+      ]
+    ]
+  },
+  {
+    "id": "4db521d157110b86",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "420b8c96574a2284",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "#:(file)::Climate.2ndfloor.Temperature",
+        "pt": "global",
+        "to": "payload.tC",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 720,
+    "y": 1800,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "fc406fac5c4569dc",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "#:(file)::Climate.Livingroom.Temperature",
+        "pt": "global",
+        "to": "payload.tC",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 700,
+    "y": 700,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "1f1795b6a80f1146",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "420b8c96574a2284",
+    "name": "debug 276",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 450,
+    "y": 1780,
+    "wires": []
+  },
+  {
+    "id": "f158f20182dfa7d7",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "name": "Temperatuur (C)",
+    "func": "var Outside_tempc = {};\nOutside_tempc = parseFloat(msg.payload.tempc.toFixed(3));\n\nglobal.set('Climate.Outside_tempc', Outside_tempc, \"file\");\n   \nmsg.payload = Outside_tempc;\nmsg.topic = \"Outside_tempc\";\n\nreturn msg;\n",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 540,
+    "y": 220,
+    "wires": [
+      [
+        "b810a953d2241a88",
+        "0750629ff55b363f"
+      ]
+    ]
+  },
+  {
+    "id": "b810a953d2241a88",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "name": "debug 279",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 970,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "0750629ff55b363f",
+    "type": "link out",
+    "z": "4158a6db1a01f479",
+    "g": "3e2aec1e567395b5",
+    "name": "Link out Temp",
+    "mode": "link",
+    "links": [
+      "7559389970f919c5"
+    ],
+    "x": 715,
+    "y": 240,
+    "wires": []
+  },
+  {
+    "id": "95e71fd76f272899",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "debug 283",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1030,
+    "y": 600,
+    "wires": []
+  },
+  {
+    "id": "4383d775587dbebb",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "dee625601741602b",
+    "name": "debug 247",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "true",
+    "targetType": "full",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 970,
+    "y": 1200,
+    "wires": []
+  },
+  {
+    "id": "eca781ae2315324d",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "a91ecebfe5c8e501",
+    "name": "Kinderkamer Vocht",
+    "topic": "shellies/shellyplusht-kinderkamer/status/humidity:0",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 1520,
+    "wires": [
+      [
+        "d960e8699480f8a4"
+      ]
+    ]
+  },
+  {
+    "id": "d960e8699480f8a4",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "a91ecebfe5c8e501",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "#:(file)::Climate.Kidsroom.Humidity",
+        "pt": "global",
+        "to": "payload.rh",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 710,
+    "y": 1520,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "81a10e4de0328a2a",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "a91ecebfe5c8e501",
+    "name": "Kinderkamer Temperatuur",
+    "topic": "shellies/shellyplusht-kinderkamer/status/temperature:0",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 170,
+    "y": 1460,
+    "wires": [
+      [
+        "e1a87c51ebee1ab8"
+      ]
+    ]
+  },
+  {
+    "id": "e1a87c51ebee1ab8",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "a91ecebfe5c8e501",
+    "name": "",
+    "rules": [
+      {
+        "t": "set",
+        "p": "#:(file)::Climate.Kidsroom.Temperature",
+        "pt": "global",
+        "to": "payload.tC",
+        "tot": "msg"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 720,
+    "y": 1460,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "570bb5a7708ed806",
+    "type": "delay",
+    "z": "4158a6db1a01f479",
+    "g": "92e9c8afad5b1e02",
+    "name": "",
+    "pauseType": "rate",
+    "timeout": "5",
+    "timeoutUnits": "seconds",
+    "rate": "1",
+    "nbRateUnits": "1",
+    "rateUnits": "minute",
+    "randomFirst": "1",
+    "randomLast": "5",
+    "randomUnits": "seconds",
+    "drop": true,
+    "allowrate": false,
+    "outputs": 1,
+    "x": 830,
+    "y": 660,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "7abc5afaddd7ac27",
+    "type": "smooth",
+    "z": "4158a6db1a01f479",
+    "name": "",
+    "property": "payload",
+    "action": "mean",
+    "count": "5",
+    "round": "1",
+    "mult": "single",
+    "reduce": true,
+    "x": 1520,
+    "y": 480,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "mqtt_scene_003",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "Button Scene 003 (ON)",
+    "topic": "zwave/Badkamer/4Knops_badkamer/central_scene/endpoint_0/scene/003",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": false,
+    "inputs": 0,
+    "x": 1670,
+    "y": 1400,
+    "wires": [
+      [
+        "set_manual_on",
+        "c496de6f2f969aef"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt_scene_004",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "Button Scene 004 (OFF)",
+    "topic": "zwave/Badkamer/4Knops_badkamer/central_scene/endpoint_0/scene/004",
+    "qos": "2",
+    "datatype": "json",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": false,
+    "inputs": 0,
+    "x": 1670,
+    "y": 1480,
+    "wires": [
+      [
+        "set_manual_off",
+        "29f8bbf4c2dc01bc"
+      ]
+    ]
+  },
+  {
+    "id": "set_manual_on",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "Set Override TRUE",
+    "rules": [
+      {
+        "t": "set",
+        "p": "Climate.Ventilation.ManualOverride",
+        "pt": "global",
+        "to": "true",
+        "tot": "bool",
+        "dc": true
+      },
+      {
+        "t": "set",
+        "p": "Climate.Ventilation.ManualState",
+        "pt": "global",
+        "to": "true",
+        "tot": "bool",
+        "dc": true
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 2050,
+    "y": 1360,
+    "wires": [
+      [
+        "one_hour_timer",
+        "9a43413efc876ad0"
+      ]
+    ]
+  },
+  {
+    "id": "one_hour_timer",
+    "type": "trigger",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "1 Hour Timer",
+    "op1": "",
+    "op2": "false",
+    "op1type": "nul",
+    "op2type": "bool",
+    "duration": "1",
+    "extend": true,
+    "overrideDelay": false,
+    "units": "hr",
+    "reset": "reset_timer",
+    "bytopic": "all",
+    "topic": "topic",
+    "outputs": 1,
+    "x": 2590,
+    "y": 1360,
+    "wires": [
+      [
+        "set_manual_off"
+      ]
+    ]
+  },
+  {
+    "id": "set_manual_off",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "Set Override FALSE",
+    "rules": [
+      {
+        "t": "set",
+        "p": "Climate.Ventilation.ManualOverride",
+        "pt": "global",
+        "to": "false",
+        "tot": "bool",
+        "dc": "file"
+      },
+      {
+        "t": "set",
+        "p": "reset_timer",
+        "pt": "msg",
+        "to": "true",
+        "tot": "bool"
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 2280,
+    "y": 1460,
+    "wires": [
+      [
+        "one_hour_timer",
+        "9a43413efc876ad0"
+      ]
+    ]
+  },
+  {
+    "id": "note_logic",
+    "type": "comment",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "How this works",
+    "info": "1. Scene 003 sets Global variables to True and starts the 1-hour timer.\n2. Scene 004 resets the timer and immediately sets Global variables to False.\n3. After 1 hour, the timer automatically sets Global variables to False.\n4. Your main function node will read these globals every time it runs.",
+    "x": 1640,
+    "y": 1340,
+    "wires": []
+  },
+  {
+    "id": "9a43413efc876ad0",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "Sturing ventilatie",
+    "func": "// Commando onthouden vóór we msg vervangen (payload: 'hoog'/'laag'/'aan'/'uit')\nvar cmd = (typeof msg.payload === 'string') ? msg.payload : '';\n\n// Initialize messages\nvar msg = {};\nvar msg1 = {};\nvar msg2 = {};\nvar msg3 = {};\nvar msg4 = {};\nvar msg5 = {};\n\n// 1. Get Global Values (Sensors) - Checking file first, then memory\nvar WoonkamerHum = global.get('Climate.Livingroom.Humidity', \"file\") || global.get('Climate.Livingroom.Humidity') || 0;\nvar BadkamerHum = global.get('Climate.Bathroom.Humidity', \"file\") || global.get('Climate.Bathroom.Humidity') || 0;\nvar HumidityDelta = global.get('Climate.Humidity.Delta', \"file\") || global.get('Climate.Humidity.Delta') || 5;\n\n// 2. Get Global Values (Manual Override) - Checking file first, then memory\nvar ManualOverride = global.get('Climate.Ventilation.ManualOverride', \"file\");\nif (ManualOverride === undefined) ManualOverride = global.get('Climate.Ventilation.ManualOverride') || false;\n\nvar ManualState = global.get('Climate.Ventilation.ManualState', \"file\");\nif (ManualState === undefined) ManualState = global.get('Climate.Ventilation.ManualState') || false;\n\n// 3. Hoog-relais (endpoint 2) - nieuw: de brein bezit nu beide relais\nvar High = global.get('Climate.Ventilation.High', \"file\");\nif (High === undefined) High = global.get('Climate.Ventilation.High') || false;\nif (cmd === 'hoog') High = true;                    // 1-uurs hoog-venster\nif (cmd === 'aan' || cmd === 'laag') High = false;  // midden/laag drukken hoog weg\nif (!ManualOverride) High = false;                  // na 1u of 'uit': AUTO stuurt nooit hoog\nglobal.set('Climate.Ventilation.High', High, \"file\");\n\n// 4. Calculate the difference\nvar DeltaHum = (BadkamerHum - WoonkamerHum).toFixed(1);\n\n// 5. Decision Logic\nvar Ventilatie = false;\n\nif (ManualOverride === true) {\n    // Priority: Use the manual button state (middel; hoog loopt via High)\n    Ventilatie = ManualState;\n} else {\n    if (DeltaHum > HumidityDelta && BadkamerHum > 60) {\n        Ventilatie = true;\n    } else {\n        Ventilatie = false;\n    }\n}\n\nvar HoogVent = ManualOverride && High;\n\n// 6. Assign payloads\nmsg.payload = \"Mode: \" + (ManualOverride ? \"MANUAL\" : \"AUTO\") +\n    \" | Bad: \" + BadkamerHum +\n    \" | Woon: \" + WoonkamerHum +\n    \" | Delta: \" + DeltaHum +\n    \" | Vent: \" + Ventilatie +\n    \" | Hoog: \" + HoogVent;\n\nmsg1.payload = Ventilatie;\nmsg2.payload = WoonkamerHum;\nmsg2.topic = 'WoonkamerHum';\nmsg3.payload = BadkamerHum;\nmsg3.topic = 'BadkamerHum';\nmsg4.payload = DeltaHum;\nmsg4.topic = 'DeltaHum';\nmsg5.payload = { \"value\": HoogVent };\n\nreturn [msg, msg1, msg2, msg3, msg4, msg5];",
+    "outputs": 6,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 2240,
+    "y": 900,
+    "wires": [
+      [
+        "ba83535f370b719b",
+        "ha_vent_status_fn"
+      ],
+      [
+        "c272e65a28015314",
+        "15a1b87cf1858c5a"
+      ],
+      [
+        "696454602d32b139"
+      ],
+      [
+        "696454602d32b139"
+      ],
+      [
+        "696454602d32b139"
+      ],
+      [
+        "5726d425457f0b6f"
+      ]
+    ]
+  },
+  {
+    "id": "c272e65a28015314",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "debug 245",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 2710,
+    "y": 920,
+    "wires": []
+  },
+  {
+    "id": "ba83535f370b719b",
+    "type": "ui_text",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "group": "cdd6bc3a70d5012e",
+    "order": 8,
+    "width": 0,
+    "height": 0,
+    "name": "",
+    "label": "DeltaHum",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "className": "",
+    "x": 2680,
+    "y": 840,
+    "wires": []
+  },
+  {
+    "id": "8b21b51e643ca6a2",
+    "type": "inject",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 1580,
+    "y": 900,
+    "wires": [
+      [
+        "9a43413efc876ad0"
+      ]
+    ]
+  },
+  {
+    "id": "15a1b87cf1858c5a",
+    "type": "mqtt out",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "",
+    "topic": "zwave/Meterkast/WTW/switch_binary/endpoint_1/targetValue/set",
+    "qos": "",
+    "retain": "",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "92e5b2c.00a8b5",
+    "x": 2170,
+    "y": 1040,
+    "wires": []
+  },
+  {
+    "id": "61723505720f57e1",
+    "type": "inject",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "WTW middel uit",
+    "props": [
+      {
+        "p": "payload.value",
+        "v": "false",
+        "vt": "bool"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "x": 1700,
+    "y": 1100,
+    "wires": [
+      [
+        "15a1b87cf1858c5a"
+      ]
+    ]
+  },
+  {
+    "id": "5d2ca7d3c6091997",
+    "type": "inject",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "WTW middel aan",
+    "props": [
+      {
+        "p": "payload.value",
+        "v": "true",
+        "vt": "bool"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "x": 1700,
+    "y": 1040,
+    "wires": [
+      [
+        "15a1b87cf1858c5a"
+      ]
+    ]
+  },
+  {
+    "id": "5726d425457f0b6f",
+    "type": "mqtt out",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "",
+    "topic": "zwave/Meterkast/WTW/switch_binary/endpoint_2/targetValue/set",
+    "qos": "",
+    "retain": "",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "92e5b2c.00a8b5",
+    "x": 2170,
+    "y": 1180,
+    "wires": []
+  },
+  {
+    "id": "9edb8d182955eabe",
+    "type": "inject",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "WTW hoog uit",
+    "props": [
+      {
+        "p": "payload.value",
+        "v": "false",
+        "vt": "bool"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "x": 1690,
+    "y": 1240,
+    "wires": [
+      [
+        "5726d425457f0b6f"
+      ]
+    ]
+  },
+  {
+    "id": "7698f85b0bd53988",
+    "type": "inject",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "WTW hoog aan",
+    "props": [
+      {
+        "p": "payload.value",
+        "v": "true",
+        "vt": "bool"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "x": 1700,
+    "y": 1180,
+    "wires": [
+      [
+        "5726d425457f0b6f"
+      ]
+    ]
+  },
+  {
+    "id": "696454602d32b139",
+    "type": "ui_chart",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "",
+    "group": "85e909c93386b7a6",
+    "order": 4,
+    "width": 0,
+    "height": 0,
+    "label": "Humidity",
+    "chartType": "line",
+    "legend": "false",
+    "xformat": "HH:mm:ss",
+    "interpolate": "linear",
+    "nodata": "",
+    "dot": false,
+    "ymin": "0",
+    "ymax": "100",
+    "removeOlder": "12",
+    "removeOlderPoints": "",
+    "removeOlderUnit": "3600",
+    "cutout": 0,
+    "useOneColor": false,
+    "useUTC": false,
+    "colors": [
+      "#1f77b4",
+      "#aec7e8",
+      "#ff7f0e",
+      "#2ca02c",
+      "#98df8a",
+      "#d62728",
+      "#ff9896",
+      "#9467bd",
+      "#c5b0d5"
+    ],
+    "outputs": 1,
+    "useDifferentColor": false,
+    "className": "",
+    "x": 2700,
+    "y": 1000,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "c496de6f2f969aef",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "debug 3",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1940,
+    "y": 1300,
+    "wires": []
+  },
+  {
+    "id": "29f8bbf4c2dc01bc",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "debug 4",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "false",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1940,
+    "y": 1540,
+    "wires": []
+  },
+  {
+    "id": "ha_vent_status_fn",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "Status JSON",
+    "func": "// Status voor HA: AUTO/MANUAL + handmatige override + of de ventilatie nu aanstaat\nvar ov = global.get('Climate.Ventilation.ManualOverride', 'file');\nif (ov === undefined) ov = global.get('Climate.Ventilation.ManualOverride') || false;\nvar ms = global.get('Climate.Ventilation.ManualState', 'file');\nif (ms === undefined) ms = global.get('Climate.Ventilation.ManualState') || false;\nvar vent = /Vent:\\s*(true|false)/.exec(String(msg.payload || ''));\nmsg.payload = JSON.stringify({\n    modus: ov ? 'OVERRIDE' : 'AUTO',\n    hand: ms ? true : false,\n    aan: vent ? vent[1] === 'true' : false\n});\nmsg.topic = 'home/ventilatie/status';\nreturn msg;",
+    "outputs": 1,
+    "timeout": "",
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 2430,
+    "y": 740,
+    "wires": [
+      [
+        "ha_vent_mqtt"
+      ]
+    ]
+  },
+  {
+    "id": "ha_vent_disc_inject",
+    "type": "inject",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "Discovery publiceren ( automatisch bij deploy)",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.2,
+    "topic": "homeassistant/sensor/ventilatie_modus/config",
+    "payload": "{\"name\":\"Ventilatie Modus\",\"unique_id\":\"ventilatie_modus\",\"state_topic\":\"home/ventilatie/status\",\"value_template\":\"{{ value_json.modus }}\",\"icon\":\"mdi:hvac\"}",
+    "payloadType": "str",
+    "x": 1760,
+    "y": 680,
+    "wires": [
+      [
+        "ha_vent_mqtt"
+      ]
+    ]
+  },
+  {
+    "id": "ha_vent_test",
+    "type": "inject",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "Test status (handmatig)",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "payload": "Mode: MANUAL | Bad: 55 | Woon: 45 | Delta: 10 | Vent: true",
+    "payloadType": "str",
+    "x": 1720,
+    "y": 740,
+    "wires": [
+      [
+        "ha_vent_status_fn"
+      ]
+    ]
+  },
+  {
+    "id": "ha_vent_mqtt",
+    "type": "mqtt out",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "MQTT publish (retain)",
+    "topic": "",
+    "qos": "",
+    "retain": "true",
+    "broker": "92e5b2c.00a8b5",
+    "x": 2680,
+    "y": 680,
+    "wires": []
+  },
+  {
+    "id": "ha_vent_override_in",
+    "type": "mqtt in",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "Override commando's (van HA)",
+    "topic": "home/ventilatie/override",
+    "qos": "0",
+    "datatype": "utf8",
+    "broker": "92e5b2c.00a8b5",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 1670,
+    "y": 1680,
+    "wires": [
+      [
+        "ha_vent_route"
+      ]
+    ]
+  },
+  {
+    "id": "ha_vent_route",
+    "type": "switch",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "Route override",
+    "property": "payload",
+    "propertyType": "msg",
+    "rules": [
+      {
+        "t": "eq",
+        "v": "aan",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "uit",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "laag",
+        "vt": "str"
+      },
+      {
+        "t": "eq",
+        "v": "hoog",
+        "vt": "str"
+      }
+    ],
+    "checkall": "true",
+    "repair": false,
+    "outputs": 4,
+    "x": 2060,
+    "y": 1680,
+    "wires": [
+      [
+        "set_manual_on"
+      ],
+      [
+        "set_manual_off"
+      ],
+      [
+        "ha_vent_set_laag"
+      ],
+      [
+        "ha_vent_set_laag"
+      ]
+    ]
+  },
+  {
+    "id": "ha_vent_set_laag",
+    "type": "change",
+    "z": "4158a6db1a01f479",
+    "g": "3fee5a7d7c708e86",
+    "name": "Override LAAG (handmatig uit, 1u)",
+    "rules": [
+      {
+        "t": "set",
+        "p": "Climate.Ventilation.ManualOverride",
+        "pt": "global",
+        "to": "true",
+        "tot": "bool",
+        "dc": true
+      },
+      {
+        "t": "set",
+        "p": "Climate.Ventilation.ManualState",
+        "pt": "global",
+        "to": "false",
+        "tot": "bool",
+        "dc": true
+      }
+    ],
+    "action": "",
+    "property": "",
+    "from": "",
+    "to": "",
+    "reg": false,
+    "x": 2340,
+    "y": 1580,
+    "wires": [
+      [
+        "one_hour_timer",
+        "9a43413efc876ad0"
+      ]
+    ]
+  },
+  {
+    "id": "inject_test",
+    "type": "inject",
+    "z": "4158a6db1a01f479",
+    "name": "Send Test Data",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "headers",
+        "v": "{\"Authorization\":\"Token ${INFLUXDB_TOKEN}\",\"Content-Type\":\"text/plain; charset=utf-8\"}",
+        "vt": "json"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "manual_test_measurement value=1",
+    "payloadType": "str",
+    "x": 840,
+    "y": 2260,
+    "wires": [
+      [
+        "http_test"
+      ]
+    ]
+  },
+  {
+    "id": "http_test",
+    "type": "http request",
+    "z": "4158a6db1a01f479",
+    "name": "Direct to Influx",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "http://${INFLUXDB_HOST}:8086/api/v2/write?org=${INFLUXDB_ORG}&bucket=${INFLUXDB_BUCKET}&precision=ms",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 1040,
+    "y": 2260,
+    "wires": [
+      [
+        "debug_test"
+      ]
+    ]
+  },
+  {
+    "id": "debug_test",
+    "type": "debug",
+    "z": "4158a6db1a01f479",
+    "name": "HTTP Result",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "statusCode",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1270,
+    "y": 2260,
+    "wires": []
+  }
+]

@@ -1,0 +1,37 @@
+# ClimateNR
+
+Climate (room climate + WTW ventilation) Node-RED flow tab, extracted from a HeishaMoNR-based Node-RED instance (NR 5.0.1, dashboard DB1).
+
+- `climate-tab.json` - complete flow tab `Climate`: 114 nodes = 113 flow nodes + tab node. Baseline v0.1.0, extracted from the flows export of 2026-12-02 and byte-verified against the source instance.
+- `version.json` - tab version; bump on every change (same protocol as HeishamonNR-update-tab).
+
+## Contents (what the tab does)
+- Room sensors: 5x Shelly H&T (badkamer, slaapkamer, gym, 2e verdieping, kinderkamer) + Shelly Wall Display x2i (woonkamer) via MQTT; per-room temperature/humidity stored as `Climate.<Room>.Temperature/Humidity` globals.
+- Weather: OpenWeatherMap (wind, sunrise/sunset, outside conditions).
+- WTW ventilation control (`Sturing ventilatie`): humidity-delta driven (woonkamer vs badkamer), manual override via bathroom Z-Wave 4-button scenes and `home/ventilatie/override` MQTT, one-hour timer; commands to Z-Wave WTW endpoints.
+- Power: Domoticz P1 consumption/production (`domoticz/out/Stroom`) - move candidate, see backlog.
+- Influx egress ("Direct to Influx").
+
+## HEAT-PUMP CRITICAL
+This tab feeds the HeishaMoNR flow via 6 link outs into tab [WP Input]. Notably `Woonkamer Shelly HT Temp` (`bb68181089803dca`) drives the heat-pump RTC room-temperature input (`Domoticz_2_Room_Zone1_Temperature`). A broken deploy of this tab directly degrades heat-pump room control. The harness asserts these link contracts before every release.
+
+## External dependencies (must exist on the target instance; local configs always win)
+- MQTT broker config id `92e5b2c.00a8b5`.
+- Dashboard ui_groups owned by SomfyNR: `11b8876a7b7e5539` (Input), `cdd6bc3a70d5012e` (Current State), `85e909c93386b7a6` (Chart), `a2e65bc36447190d` (Control). This tab's widgets (Windsnelheid chart/text, DeltaHum text, Humidity chart, 2 spacers) render on the shared `Zonneschermen` page.
+- Link out targets in [WP Input] (HeishaMoNR package): `9d14f9dbabd85620` (Domoticz_6_Consumption), `25b5c6c2e35987ca` (Domoticz_5_Production), `865f73de46d93700` (Domoticz_4_Room_Humidity), `258b2cfa45727e1d` (Domoticz_3_Room_Temperature), `73bf30cdf65e98ac`, `7559389970f919c5` (Domoticz_2_Room_Zone1_Temperature consumers).
+- Link out Wind (`f0556cd2fb75c2e1`), consumed by SomfyNR link in `c23caaad5005c3ce`. Its exported `.links` array is empty (asymmetric export): runtime wiring is the union of both link arrays and the editor heals the out side on import.
+
+## Global context
+Writes `Climate.*` (room temperatures/humidities, Ventilation.*, Outside, Humidity.Delta defaults). Consumers: SomfyNR (sunscreen logic reads `Climate.<Room>.Temperature`), WP Input via the link outs above.
+
+## Backlog
+1. Domoticz P1 power (Stroom) - move to its own tab/repo (candidate).
+2. Split the shared `Zonneschermen` dashboard page with SomfyNR.
+3. Bridge-style self-update section ([Check for updates] / [Update from GitHub]) per the HeishamonNR-ha-bridge pattern.
+4. The Humidity Delta dashboard input currently lives on the SomfyNR tab (trio documented in its README); move it here in a v0.2.0.
+
+## Import / merge model
+This repo is the versioned source of the tab; merge into the running flow by node id. Node ids are unchanged from the source instance, so link in/out contracts with WP Input and SomfyNR keep working.
+
+## Test
+`node test/harness.js` - structural assertions: tab node id/label, unique ids, wires stay in-tab, link contracts (incl. the 6 WP Input feeds), config-id allowlists, no subflow instances, version.json semver.
