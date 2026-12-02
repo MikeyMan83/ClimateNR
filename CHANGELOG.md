@@ -3,6 +3,18 @@
 All notable changes to the `Climate` tab are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the tab version in `version.json` follows [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-02
+
+### Added
+- Updater hardening (all additive, drop-in): palette pre-flight (`GET /nodes`) before every deploy — the update is refused if the new tab uses node types not installed; pre-update flows snapshot kept in the memory store; **[Rollback last update]** button re-deploys the snapshot via the same atomic `POST /flows` path. Update toast now points to the rollback button.
+## [0.3.0] - 2026-12-02
+
+### Added
+- Self-update section (`clu*` nodes) modeled on the HeishamonNR-update-tab pattern: dashboard buttons [Check for updates] and [Update from GitHub] on the shared Zonneschermen page. Check fetches `version.json` via the GitHub API and compares against the locally installed version; Update downloads `climate-tab.json` from the pinned repo raw URL, validates it (JSON array, unique ids, tab node present), merges into the running flows by node id via the Node-RED Admin API (`GET /flows`, atomic `POST /flows` with rev), and reports via toast. Admin base defaults to `http://127.0.0.1:1880` (override with `CLIMATE_ADMIN_BASE`); if adminAuth is enabled, credentials come only from `CLIMATE_ADMIN_USER`/`CLIMATE_ADMIN_PASS` env vars and the bearer token lives in the memory store. All updater state is memory-only; nothing credential-like is persisted or committed.
+
+### Changed
+- Consolidated the two near-identical OpenWeatherMap store functions (`Windsnelheid`, `Temperatuur (C)`) into one two-output function node (`1a48aedc1dea6edb`, now "OWM: wind + outside temp"); the OWM input node feeds it once. Node `f158f20182dfa7d7` removed — delete it on the instance after merge. Node count 114 -> 131 (18 updater nodes added, 1 removed).
+
 ## [0.2.0] - 2026-12-02
 
 ### Security
@@ -25,15 +37,3 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `test/harness.js` structural harness: tab id/label, unique ids, in-tab wires, link contracts (6 link outs into HeishaMoNR [WP Input], incl. the heat-pump RTC room-temperature feed, plus the Wind link out consumed by SomfyNR), config-id allowlists, no subflow instances, semver check on `version.json`.
 - README with contents, external dependencies, global-context contract, backlog, and import/merge model.
 
-## [0.3.0] - 2026-12-02
-
-### Added
-- Self-update section (`clu*` nodes) modeled on the HeishamonNR-update-tab pattern: dashboard buttons [Check for updates] and [Update from GitHub] on the shared Zonneschermen page. Check fetches `version.json` via the GitHub API and compares against the locally installed version; Update downloads `climate-tab.json` from the pinned repo raw URL, validates it (JSON array, unique ids, tab node present), merges into the running flows by node id via the Node-RED Admin API (`GET /flows`, atomic `POST /flows` with rev), and reports via toast. Admin base defaults to `http://127.0.0.1:1880` (override with `CLIMATE_ADMIN_BASE`); if adminAuth is enabled, credentials come only from `CLIMATE_ADMIN_USER`/`CLIMATE_ADMIN_PASS` env vars and the bearer token lives in the memory store. All updater state is memory-only; nothing credential-like is persisted or committed.
-
-### Changed
-- Consolidated the two near-identical OpenWeatherMap store functions (`Windsnelheid`, `Temperatuur (C)`) into one two-output function node (`1a48aedc1dea6edb`, now "OWM: wind + outside temp"); the OWM input node feeds it once. Node `f158f20182dfa7d7` removed — delete it on the instance after merge. Node count 114 -> 131 (18 updater nodes added, 1 removed).
-
-## [0.4.0] - 2026-12-02
-
-### Added
-- Updater hardening (all additive, drop-in): palette pre-flight (`GET /nodes`) before every deploy — the update is refused if the new tab uses node types not installed; pre-update flows snapshot kept in the memory store; **[Rollback last update]** button re-deploys the snapshot via the same atomic `POST /flows` path. Update toast now points to the rollback button.
