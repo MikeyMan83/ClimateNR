@@ -459,11 +459,7 @@
     "y": 200,
     "wires": [
       [
-        "211dd365de9bd7be",
-        "1a48aedc1dea6edb",
-        "1a85457c1e267503",
-        "656772f9309ef7ea",
-        "f158f20182dfa7d7"
+        "1a48aedc1dea6edb"
       ]
     ]
   },
@@ -503,9 +499,9 @@
     "type": "function",
     "z": "4158a6db1a01f479",
     "g": "3e2aec1e567395b5",
-    "name": "Windsnelheid",
-    "func": "var Wind_PV = {};\nWind_PV = parseFloat(msg.payload.windspeed.toFixed(1));\n\nglobal.set('Sunscreen.Wind_PV', Wind_PV, \"file\");\n   \nmsg.payload = Wind_PV;\nmsg.topic = \"Sunscreen.Wind_PV\";\n\nreturn msg\n",
-    "outputs": 1,
+    "name": "OWM: wind + outside temp",
+    "func": "// stores OpenWeatherMap windspeed and outside temp to globals (consolidated v0.3.0)\nvar out = [];\nvar w = parseFloat(msg.payload.windspeed.toFixed(1));\nglobal.set('Sunscreen.Wind_PV', w, \"file\");\nout.push({ payload: w, topic: \"Sunscreen.Wind_PV\" });\nvar t = parseFloat(msg.payload.tempc.toFixed(3));\nglobal.set('Climate.Outside_tempc', t, \"file\");\nout.push({ payload: t, topic: \"Outside_tempc\" });\nreturn out;\n",
+    "outputs": 2,
     "timeout": "",
     "noerr": 0,
     "initialize": "",
@@ -519,6 +515,10 @@
         "d80123d77e2abca0",
         "3b7508292f831647",
         "f0556cd2fb75c2e1"
+      ],
+      [
+        "b810a953d2241a88",
+        "0750629ff55b363f"
       ]
     ]
   },
@@ -1606,28 +1606,6 @@
     "wires": []
   },
   {
-    "id": "f158f20182dfa7d7",
-    "type": "function",
-    "z": "4158a6db1a01f479",
-    "g": "3e2aec1e567395b5",
-    "name": "Temperatuur (C)",
-    "func": "var Outside_tempc = {};\nOutside_tempc = parseFloat(msg.payload.tempc.toFixed(3));\n\nglobal.set('Climate.Outside_tempc', Outside_tempc, \"file\");\n   \nmsg.payload = Outside_tempc;\nmsg.topic = \"Outside_tempc\";\n\nreturn msg;\n",
-    "outputs": 1,
-    "timeout": "",
-    "noerr": 0,
-    "initialize": "",
-    "finalize": "",
-    "libs": [],
-    "x": 540,
-    "y": 220,
-    "wires": [
-      [
-        "b810a953d2241a88",
-        "0750629ff55b363f"
-      ]
-    ]
-  },
-  {
     "id": "b810a953d2241a88",
     "type": "debug",
     "z": "4158a6db1a01f479",
@@ -2578,6 +2556,329 @@
     "statusType": "auto",
     "x": 1270,
     "y": 2260,
+    "wires": []
+  },
+  {
+    "id": "clu0002",
+    "type": "inject",
+    "z": "4158a6db1a01f479",
+    "name": "Boot: set local version + admin base",
+    "props": [
+      {
+        "p": "payload",
+        "v": "0.3.0",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payloadType": "str",
+    "x": 150,
+    "y": 1200,
+    "wires": [
+      [
+        "clu0013"
+      ]
+    ]
+  },
+  {
+    "id": "clu0013",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "set CLU state",
+    "func": "flow.set('CLU_localVersion', String(msg.payload), 'memory');\nflow.set('CLU_adminBase', env.get('CLIMATE_ADMIN_BASE') || 'http://127.0.0.1:1880', 'memory');\nflow.set('CLU_repo', 'MikeyMan83/NR-Climate', 'memory');\nreturn msg;\n",
+    "outputs": 1,
+    "x": 150,
+    "y": 1240,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "clu0001",
+    "type": "ui_button",
+    "z": "4158a6db1a01f479",
+    "name": "Check for updates",
+    "group": "a2e65bc36447190d",
+    "format": "{{msg.payload}}",
+    "payload": "check",
+    "payloadType": "str",
+    "topic": "check",
+    "x": 150,
+    "y": 1280,
+    "wires": [
+      [
+        "clu0010"
+      ]
+    ]
+  },
+  {
+    "id": "clu0010",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "prep GitHub version check",
+    "func": "msg.method='GET';\nmsg.url='https://api.github.com/repos/'+flow.get('CLU_repo','memory')+'/contents/version.json';\nmsg.headers={'Accept':'application/vnd.github+json','User-Agent':'NR-Climate-updater'};\nreturn msg;\n",
+    "outputs": 1,
+    "x": 150,
+    "y": 1320,
+    "wires": [
+      [
+        "clu0011"
+      ]
+    ]
+  },
+  {
+    "id": "clu0011",
+    "type": "http request",
+    "z": "4158a6db1a01f479",
+    "name": "GitHub API: version.json",
+    "method": "use",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 150,
+    "y": 1360,
+    "wires": [
+      [
+        "clu0012"
+      ]
+    ]
+  },
+  {
+    "id": "clu0012",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "compare versions",
+    "func": "var st={local:flow.get('CLU_localVersion','memory')||'unknown',remote:null,update:false};\nif(msg.statusCode===200 && msg.payload && msg.payload.content){\n  var v=JSON.parse(Buffer.from(msg.payload.content,'base64').toString('utf8')).version;\n  st.remote=v;\n  var a=String(st.local).split('.').map(Number), b=String(v).split('.').map(Number);\n  st.update = b.some(function(x,i){return x>(a[i]||0);}) || b.length>a.length;\n}\nflow.set('CLU_update', st, 'memory');\nmsg.payload = st.update ? ('Update available: '+st.remote+' (installed '+st.local+'). Press [Update from GitHub].')\n  : (st.remote ? ('Up to date ('+st.remote+').') : ('Check failed (status '+msg.statusCode+').'));\nreturn msg;\n",
+    "outputs": 1,
+    "x": 150,
+    "y": 1400,
+    "wires": [
+      [
+        "clu0020"
+      ]
+    ]
+  },
+  {
+    "id": "clu0020",
+    "type": "ui_text",
+    "z": "4158a6db1a01f479",
+    "name": "Update status",
+    "group": "cdd6bc3a70d5012e",
+    "format": "{{msg.payload}}",
+    "layout": "row",
+    "x": 150,
+    "y": 1440,
+    "wires": []
+  },
+  {
+    "id": "clu0030",
+    "type": "ui_button",
+    "z": "4158a6db1a01f479",
+    "name": "Update from GitHub",
+    "group": "a2e65bc36447190d",
+    "format": "{{msg.payload}}",
+    "payload": "update",
+    "payloadType": "str",
+    "topic": "update",
+    "x": 150,
+    "y": 1480,
+    "wires": [
+      [
+        "clu0040"
+      ]
+    ]
+  },
+  {
+    "id": "clu0040",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "prep tab download",
+    "func": "msg.method='GET';\nmsg.url='https://raw.githubusercontent.com/'+flow.get('CLU_repo','memory')+'/main/climate-tab.json';\nmsg.headers={'User-Agent':'NR-Climate-updater'};\nreturn msg;\n",
+    "outputs": 1,
+    "x": 150,
+    "y": 1520,
+    "wires": [
+      [
+        "clu0041"
+      ]
+    ]
+  },
+  {
+    "id": "clu0041",
+    "type": "http request",
+    "z": "4158a6db1a01f479",
+    "name": "raw climate-tab.json",
+    "method": "use",
+    "ret": "txt",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 150,
+    "y": 1560,
+    "wires": [
+      [
+        "clu0042"
+      ]
+    ]
+  },
+  {
+    "id": "clu0042",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "validate tab, prep admin GET /flows",
+    "func": "var TAB='4158a6db1a01f479';\nif(msg.statusCode!==200){ return [null,null,{payload:'Download failed (status '+msg.statusCode+').',topic:'CLU error'}]; }\nvar tab; try{ tab=JSON.parse(msg.payload); }catch(e){ return [null,null,{payload:'Downloaded file is not valid JSON.',topic:'CLU error'}]; }\nif(!Array.isArray(tab)){ return [null,null,{payload:'Tab file is not a JSON array.',topic:'CLU error'}]; }\nvar ids={}, ok=true, hasTab=false;\nfor(var i=0;i<tab.length;i++){ var n=tab[i]; if(!n||!n.id){ok=false;break;} if(ids[n.id]){ok=false;break;} ids[n.id]=1; if(n.id===TAB&&n.type==='tab'){hasTab=true;} }\nif(!ok||!hasTab){ return [null,null,{payload:'Validation failed: bad/missing/duplicate node ids or tab node.',topic:'CLU error'}]; }\nflow.set('CLU_newTab', tab, 'memory');\nvar base=flow.get('CLU_adminBase','memory')||'http://127.0.0.1:1880';\nvar user=env.get('CLIMATE_ADMIN_USER')||'', pass=env.get('CLIMATE_ADMIN_PASS')||'';\nvar h={'Node-RED-API-Version':'v2'};\nvar tok=flow.get('CLU_token','memory');\nif(tok){ h['Authorization']='Bearer '+tok; }\nvar getFlows={ url:base+'/flows', method:'GET', headers:h, payload:'' };\nif(user && !tok){ return [{ url:base+'/auth/token', method:'POST', headers:{'Content-Type':'application/json'}, payload:JSON.stringify({type:'credentials',username:user,password:pass}) }, null, null]; }\nreturn [null, getFlows, null];\n",
+    "outputs": 3,
+    "x": 150,
+    "y": 1600,
+    "wires": [
+      [
+        "clu0043"
+      ],
+      [
+        "clu0045"
+      ],
+      [
+        "clu0049"
+      ]
+    ]
+  },
+  {
+    "id": "clu0043",
+    "type": "http request",
+    "z": "4158a6db1a01f479",
+    "name": "POST /auth/token",
+    "method": "use",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 150,
+    "y": 1640,
+    "wires": [
+      [
+        "clu0044"
+      ]
+    ]
+  },
+  {
+    "id": "clu0044",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "store token, GET /flows",
+    "func": "if(msg.statusCode===200 && msg.payload && msg.payload.access_token){\n  flow.set('CLU_token', msg.payload.access_token, 'memory');\n  var base=flow.get('CLU_adminBase','memory')||'http://127.0.0.1:1880';\n  return [{ url:base+'/flows', method:'GET', headers:{'Node-RED-API-Version':'v2','Authorization':'Bearer '+msg.payload.access_token}, payload:'' }];\n}\nflow.set('CLU_token', null, 'memory');\nreturn [null, { payload:'Admin login failed (status '+msg.statusCode+'). Check CLIMATE_ADMIN_USER/PASS env vars.', topic:'CLU error' }];\n",
+    "outputs": 2,
+    "x": 150,
+    "y": 1680,
+    "wires": [
+      [
+        "clu0045"
+      ],
+      [
+        "clu0049"
+      ]
+    ]
+  },
+  {
+    "id": "clu0045",
+    "type": "http request",
+    "z": "4158a6db1a01f479",
+    "name": "GET /flows (admin API)",
+    "method": "use",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 150,
+    "y": 1720,
+    "wires": [
+      [
+        "clu0046"
+      ]
+    ]
+  },
+  {
+    "id": "clu0046",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "merge tab by id, prep POST /flows",
+    "func": "var raw=msg.payload;\nif(msg.statusCode===401){ flow.set('CLU_token',null,'memory'); return [null,{payload:'Admin API refused (401). Press [Update from GitHub] again to re-login.',topic:'CLU error'}]; }\nvar isV2 = !Array.isArray(raw) && raw && Array.isArray(raw.flows);\nvar flows = isV2 ? raw.flows : (Array.isArray(raw)?raw:null);\nvar rev = isV2 ? raw.rev : null;\nif(!flows){ return [null,{payload:'Cannot read flows via Admin API (status '+msg.statusCode+'). Set CLIMATE_ADMIN_BASE if needed.',topic:'CLU error'}]; }\nvar tab=flow.get('CLU_newTab','memory');\nvar TAB='4158a6db1a01f479';\nvar map={}; for(var i=0;i<flows.length;i++){ map[flows[i].id]=i; }\nvar added=0, updated=0;\nfor(var j=0;j<tab.length;j++){ var n=tab[j]; if(map[n.id]!==undefined){ flows[map[n.id]]=n; updated++; } else { flows.push(n); map[n.id]=flows.length-1; added++; } }\nvar base=flow.get('CLU_adminBase','memory')||'http://127.0.0.1:1880';\nvar h={'Node-RED-API-Version':'v2','Content-Type':'application/json'};\nvar tok=flow.get('CLU_token','memory'); if(tok){ h['Authorization']='Bearer '+tok; }\nmsg.url=base+'/flows'; msg.method='POST'; msg.headers=h;\nmsg.payload=JSON.stringify({ rev:rev, flows:flows });\nmsg._stats={added:added, updated:updated};\nreturn [msg];\n",
+    "outputs": 2,
+    "x": 150,
+    "y": 1760,
+    "wires": [
+      [
+        "clu0047"
+      ],
+      [
+        "clu0049"
+      ]
+    ]
+  },
+  {
+    "id": "clu0047",
+    "type": "http request",
+    "z": "4158a6db1a01f479",
+    "name": "POST /flows (deploy)",
+    "method": "use",
+    "ret": "txt",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 150,
+    "y": 1800,
+    "wires": [
+      [
+        "clu0048"
+      ]
+    ]
+  },
+  {
+    "id": "clu0048",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "deploy result",
+    "func": "if(msg.statusCode>=200 && msg.statusCode<300){\n  var s=msg._stats||{};\n  msg.payload='Update deployed: '+(s.added||0)+' added, '+(s.updated||0)+' updated. Flows restart now.';\n  return [msg, null];\n}\nreturn [null, { payload:'Deploy failed (status '+msg.statusCode+'). Nothing was changed on conflict (409).', topic:'CLU error' }];\n",
+    "outputs": 2,
+    "x": 150,
+    "y": 1840,
+    "wires": [
+      [
+        "clu0049"
+      ],
+      [
+        "clu0049"
+      ]
+    ]
+  },
+  {
+    "id": "clu0049",
+    "type": "ui_toast",
+    "z": "4158a6db1a01f479",
+    "name": "CLU update result",
+    "position": "top right",
+    "displayTime": "5",
+    "x": 150,
+    "y": 1880,
     "wires": []
   }
 ]

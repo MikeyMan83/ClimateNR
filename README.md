@@ -2,7 +2,7 @@
 
 Versioned source of the **Climate** (room climate + WTW ventilation) Node-RED flow tab, extracted from a HeishaMoNR-based Node-RED instance (NR 5.0.1, dashboard DB1).
 
-- `climate-tab.json` — complete flow tab `Climate`: 114 nodes = 113 flow nodes + tab node. v0.1.0 baseline was extracted from the flows export of 2026-12-02 and byte-verified against the source instance; from v0.2.0 the tab is genericized (see [Deploy-time configuration](#deploy-time-configuration)).
+- `climate-tab.json` — complete flow tab `Climate`: 131 nodes = 130 flow nodes + tab node (v0.1.0 baseline: 114, byte-verified against the 2026-12-02 export; v0.2.0 genericized; v0.3.0 self-update + OWM function consolidation — see [CHANGELOG.md](CHANGELOG.md)).
 - `version.json` — tab version (semver); bumped on every change, recorded in [CHANGELOG.md](CHANGELOG.md). Same protocol as HeishamonNR-update-tab.
 - `test/harness.js` — structural test harness; run `node test/harness.js` (currently 28/28 pass).
 
@@ -37,6 +37,8 @@ Since v0.2.0 the tab is genericized: house-specific values are placeholders, not
 - `${INFLUXDB_HOST}` / `${INFLUXDB_ORG}` / `${INFLUXDB_BUCKET}` — `Direct to Influx` http request URL. (The core http request node also honors `msg.url`/`msg.headers` overrides if you prefer setting them from `env` in a preceding node.)
 - `${ZW_NODE_BATHROOM}` / `${ZW_DEVICE_BATHROOM_BUTTONS}` — Z-Wave bathroom 4-button scene topics.
 - `${ZW_NODE_UTILITY}` / `${ZW_DEVICE_WTW}` — Z-Wave WTW switch topics.
+- `CLIMATE_ADMIN_BASE` (env, optional) — Admin API base for the self-updater; defaults to `http://127.0.0.1:1880`.
+- `CLIMATE_ADMIN_USER` / `CLIMATE_ADMIN_PASS` (env, optional) — adminAuth credentials for the self-updater; token kept in memory store only.
 
 Never commit real values back into this repo; keep them in the instance (environment variables, credentials, or a non-committed config file).
 
@@ -44,12 +46,20 @@ Never commit real values back into this repo; keep them in the instance (environ
 
 This repo is the versioned source of the tab; merge into the running flow by node id. Node ids are unchanged from the source instance, so link in/out contracts with WP Input and SomfyNR keep working.
 
+## Self-update from GitHub (since v0.3.0)
+
+The tab updates itself from this repo, modeled on the HeishamonNR-update-tab pattern (in-flow Admin API, no scripts/SSH). Two buttons on the shared `Zonneschermen` dashboard page:
+
+- **Check for updates** — fetches `version.json` via the GitHub API and compares with the installed version (boot inject `clu0002` carries the local version; bump it with every release, the harness cross-checks it against `version.json`). Result in the **Update status** text.
+- **Update from GitHub** — downloads `climate-tab.json` from the pinned raw URL, validates it (JSON array, unique ids, tab node `4158a6db1a01f479` present), merges into the running flows **by node id** via the Admin API (`GET /flows`, atomic `POST /flows` with rev conflict check), reports via toast. Nodes removed from the repo (e.g. `f158f20182dfa7d7` in v0.3.0) must be deleted manually on the instance after merge.
+
+Security model: repo URL pinned; Admin API base is loopback by default (`CLIMATE_ADMIN_BASE` env override); adminAuth credentials only from `CLIMATE_ADMIN_USER`/`CLIMATE_ADMIN_PASS` env vars; bearer token and downloaded tab live only in the memory context store. Nothing credential-like is committed.
+
 ## Backlog
 
 1. Domoticz P1 power (Stroom) — move to its own tab/repo (candidate).
 2. Split the shared `Zonneschermen` dashboard page with SomfyNR.
-3. Bridge-style self-update section ([Check for updates] / [Update from GitHub]) per the HeishamonNR-ha-bridge pattern.
-4. The Humidity Delta dashboard input currently lives on the SomfyNR tab (trio documented in its README); move it here in a future release.
+3. The Humidity Delta dashboard input currently lives on the SomfyNR tab (trio documented in its README); move it here in a future release.
 
 ## Test
 
