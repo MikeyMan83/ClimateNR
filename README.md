@@ -2,7 +2,7 @@
 
 Climate (room climate + WTW ventilation) Node-RED flow tab, extracted from a HeishaMoNR-based Node-RED instance (NR 5.0.1, dashboard DB1).
 
-- `climate-tab.json` - complete flow tab `Climate`: 114 nodes = 113 flow nodes + tab node. Baseline v0.1.0, extracted from the flows export of 2026-12-02 and byte-verified against the source instance.
+- `climate-tab.json` - complete flow tab `Climate`: 114 nodes = 113 flow nodes + tab node. v0.1.0 baseline extracted from the flows export of 2026-12-02 and byte-verified against the source instance; v0.2.0 is the first genericized release (see Deploy-time configuration).
 - `version.json` - tab version; bump on every change (same protocol as HeishamonNR-update-tab).
 
 ## Contents (what the tab does)
@@ -28,7 +28,17 @@ Writes `Climate.*` (room temperatures/humidities, Ventilation.*, Outside, Humidi
 1. Domoticz P1 power (Stroom) - move to its own tab/repo (candidate).
 2. Split the shared `Zonneschermen` dashboard page with SomfyNR.
 3. Bridge-style self-update section ([Check for updates] / [Update from GitHub]) per the HeishamonNR-ha-bridge pattern.
-4. The Humidity Delta dashboard input currently lives on the SomfyNR tab (trio documented in its README); move it here in a v0.2.0.
+4. The Humidity Delta dashboard input currently lives on the SomfyNR tab (trio documented in its README); move it here in a future release.
+
+## Deploy-time configuration
+Since v0.2.0 the tab is genericized: house-specific values are placeholders, not literals. All node ids, wires and link contracts are unchanged (id-stable), so merging into the running flow by node id keeps every contract intact — but the placeholder values must be filled in at deploy time:
+
+- `${INFLUXDB_TOKEN}` - InfluxDB write token (`Send Test Data` inject node headers).
+- `${INFLUXDB_HOST}` / `${INFLUXDB_ORG}` / `${INFLUXDB_BUCKET}` - `Direct to Influx` http request URL. (Core http request node also honors `msg.url`/`msg.headers` overrides if you prefer setting them from `env` in a preceding node.)
+- `${ZW_NODE_BATHROOM}` / `${ZW_DEVICE_BATHROOM_BUTTONS}` - Z-Wave bathroom 4-button scene topics.
+- `${ZW_NODE_UTILITY}` / `${ZW_DEVICE_WTW}` - Z-Wave WTW switch topics.
+
+Do not commit real values back into this repo; keep them in the instance (env vars, credentials, or a non-committed config).
 
 ## Import / merge model
 This repo is the versioned source of the tab; merge into the running flow by node id. Node ids are unchanged from the source instance, so link in/out contracts with WP Input and SomfyNR keep working.
