@@ -2566,7 +2566,7 @@
     "props": [
       {
         "p": "payload",
-        "v": "0.3.0",
+        "v": "0.4.0",
         "vt": "str"
       }
     ],
@@ -2818,13 +2818,13 @@
     "type": "function",
     "z": "4158a6db1a01f479",
     "name": "merge tab by id, prep POST /flows",
-    "func": "var raw=msg.payload;\nif(msg.statusCode===401){ flow.set('CLU_token',null,'memory'); return [null,{payload:'Admin API refused (401). Press [Update from GitHub] again to re-login.',topic:'CLU error'}]; }\nvar isV2 = !Array.isArray(raw) && raw && Array.isArray(raw.flows);\nvar flows = isV2 ? raw.flows : (Array.isArray(raw)?raw:null);\nvar rev = isV2 ? raw.rev : null;\nif(!flows){ return [null,{payload:'Cannot read flows via Admin API (status '+msg.statusCode+'). Set CLIMATE_ADMIN_BASE if needed.',topic:'CLU error'}]; }\nvar tab=flow.get('CLU_newTab','memory');\nvar TAB='4158a6db1a01f479';\nvar map={}; for(var i=0;i<flows.length;i++){ map[flows[i].id]=i; }\nvar added=0, updated=0;\nfor(var j=0;j<tab.length;j++){ var n=tab[j]; if(map[n.id]!==undefined){ flows[map[n.id]]=n; updated++; } else { flows.push(n); map[n.id]=flows.length-1; added++; } }\nvar base=flow.get('CLU_adminBase','memory')||'http://127.0.0.1:1880';\nvar h={'Node-RED-API-Version':'v2','Content-Type':'application/json'};\nvar tok=flow.get('CLU_token','memory'); if(tok){ h['Authorization']='Bearer '+tok; }\nmsg.url=base+'/flows'; msg.method='POST'; msg.headers=h;\nmsg.payload=JSON.stringify({ rev:rev, flows:flows });\nmsg._stats={added:added, updated:updated};\nreturn [msg];\n",
+    "func": "var raw=msg.payload;\nif(msg.statusCode===401){ flow.set('CLU_token',null,'memory'); return [null,{payload:'Admin API refused (401). Press [Update from GitHub] again to re-login.',topic:'CLU error'}]; }\nvar isV2 = !Array.isArray(raw) && raw && Array.isArray(raw.flows);\nvar flows = isV2 ? raw.flows : (Array.isArray(raw)?raw:null);\nvar rev = isV2 ? raw.rev : null;\nif(!flows){ return [null,{payload:'Cannot read flows via Admin API (status '+msg.statusCode+'). Set CLIMATE_ADMIN_BASE if needed.',topic:'CLU error'}]; }\nflow.set('CLU_previous', {rev:rev, flows:flows}, 'memory');\nvar tab=flow.get('CLU_newTab','memory');\nvar map={}; for(var i=0;i<flows.length;i++){ map[flows[i].id]=i; }\nvar added=0, updated=0;\nfor(var j=0;j<tab.length;j++){ var n=tab[j]; if(map[n.id]!==undefined){ flows[map[n.id]]=n; updated++; } else { flows.push(n); map[n.id]=flows.length-1; added++; } }\nflow.set('CLU_merged', {rev:rev, flows:flows}, 'memory');\nflow.set('CLU_stats', {added:added, updated:updated}, 'memory');\nvar base=flow.get('CLU_adminBase','memory')||'http://127.0.0.1:1880';\nvar h={'Node-RED-API-Version':'v2'}; var tok=flow.get('CLU_token','memory'); if(tok){ h['Authorization']='Bearer '+tok; }\nmsg.url=base+'/nodes'; msg.method='GET'; msg.headers=h; msg.payload='';\nreturn [msg, null];\n",
     "outputs": 2,
     "x": 150,
     "y": 1760,
     "wires": [
       [
-        "clu0047"
+        "clu0051"
       ],
       [
         "clu0049"
@@ -2857,7 +2857,7 @@
     "type": "function",
     "z": "4158a6db1a01f479",
     "name": "deploy result",
-    "func": "if(msg.statusCode>=200 && msg.statusCode<300){\n  var s=msg._stats||{};\n  msg.payload='Update deployed: '+(s.added||0)+' added, '+(s.updated||0)+' updated. Flows restart now.';\n  return [msg, null];\n}\nreturn [null, { payload:'Deploy failed (status '+msg.statusCode+'). Nothing was changed on conflict (409).', topic:'CLU error' }];\n",
+    "func": "if(msg.statusCode>=200 && msg.statusCode<300){\n  var s=msg._stats||{};\n  msg.payload= s.rolledBack ? 'Rollback deployed: pre-update snapshot restored. Flows restart now.' : 'Update deployed: '+(s.added||0)+' added, '+(s.updated||0)+' updated. Flows restart now. (Use [Rollback last update] to undo.)';\n  return [msg, null];\n}\nreturn [null, { payload:'Deploy failed (status '+msg.statusCode+'). Nothing was changed on conflict (409).', topic:'CLU error' }];\n",
     "outputs": 2,
     "x": 150,
     "y": 1840,
@@ -2880,5 +2880,77 @@
     "x": 150,
     "y": 1880,
     "wires": []
+  },
+  {
+    "id": "clu0051",
+    "type": "http request",
+    "z": "4158a6db1a01f479",
+    "name": "GET /nodes (palette pre-flight)",
+    "method": "use",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 150,
+    "y": 1900,
+    "wires": [
+      [
+        "clu0052"
+      ]
+    ]
+  },
+  {
+    "id": "clu0052",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "palette check + snapshot + prep POST",
+    "func": "var merged=flow.get('CLU_merged','memory');\nif(msg.statusCode!==200 || !Array.isArray(msg.payload)){ return [null,{payload:'Palette pre-flight failed (status '+msg.statusCode+'). Deploy aborted.',topic:'CLU error'}]; }\nvar types={}; for(var i=0;i<msg.payload.length;i++){ var m=msg.payload[i]; var ts=m.types||m.nodes||[]; for(var j=0;j<ts.length;j++){ types[ts[j]]=1; } }\nvar tab=flow.get('CLU_newTab','memory'); var missing=[];\nfor(var k=0;k<tab.length;k++){ if(!types[tab[k].type]){ missing.push(tab[k].type); } }\nif(missing.length){ return [null,{payload:'Refused: node type(s) not in palette: '+missing.join(', ')+'. Deploy aborted.',topic:'CLU error'}]; }\nvar base=flow.get('CLU_adminBase','memory')||'http://127.0.0.1:1880';\nvar h={'Node-RED-API-Version':'v2','Content-Type':'application/json'}; var tok=flow.get('CLU_token','memory'); if(tok){ h['Authorization']='Bearer '+tok; }\nmsg.url=base+'/flows'; msg.method='POST'; msg.headers=h;\nmsg.payload=JSON.stringify({rev:merged.rev, flows:merged.flows});\nmsg._stats=flow.get('CLU_stats','memory')||{};\nreturn [msg, null];\n",
+    "outputs": 2,
+    "x": 150,
+    "y": 1940,
+    "wires": [
+      [
+        "clu0047"
+      ],
+      [
+        "clu0049"
+      ]
+    ]
+  },
+  {
+    "id": "clu0060",
+    "type": "ui_button",
+    "z": "4158a6db1a01f479",
+    "name": "Rollback last update",
+    "group": "a2e65bc36447190d",
+    "format": "{{msg.payload}}",
+    "payload": "rollback",
+    "payloadType": "str",
+    "topic": "rollback",
+    "x": 150,
+    "y": 1980,
+    "wires": [
+      [
+        "clu0061"
+      ]
+    ]
+  },
+  {
+    "id": "clu0061",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "prep rollback POST",
+    "func": "var snap=flow.get('CLU_previous','memory');\nif(!snap || !snap.flows){ return [{payload:'No snapshot available. Nothing to roll back to.',topic:'CLU error'}]; }\nvar base=flow.get('CLU_adminBase','memory')||'http://127.0.0.1:1880';\nvar h={'Node-RED-API-Version':'v2','Content-Type':'application/json'}; var tok=flow.get('CLU_token','memory'); if(tok){ h['Authorization']='Bearer '+tok; }\nmsg.url=base+'/flows'; msg.method='POST'; msg.headers=h;\nmsg.payload=JSON.stringify({rev:snap.rev, flows:snap.flows});\nmsg._stats={rolledBack:true};\nreturn [msg];\n",
+    "outputs": 1,
+    "x": 150,
+    "y": 2020,
+    "wires": [
+      [
+        "clu0047"
+      ]
+    ]
   }
 ]

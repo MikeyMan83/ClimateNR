@@ -32,3 +32,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - Consolidated the two near-identical OpenWeatherMap store functions (`Windsnelheid`, `Temperatuur (C)`) into one two-output function node (`1a48aedc1dea6edb`, now "OWM: wind + outside temp"); the OWM input node feeds it once. Node `f158f20182dfa7d7` removed — delete it on the instance after merge. Node count 114 -> 131 (18 updater nodes added, 1 removed).
+
+## [0.4.0] - 2026-12-02
+
+### Added
+- Updater hardening (all additive, drop-in): palette pre-flight (`GET /nodes`) before every deploy — the update is refused if the new tab uses node types not installed; pre-update flows snapshot kept in the memory store; **[Rollback last update]** button re-deploys the snapshot via the same atomic `POST /flows` path. Update toast now points to the rollback button.

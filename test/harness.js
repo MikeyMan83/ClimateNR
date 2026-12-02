@@ -12,8 +12,8 @@ const path = require('path');
 const CFG = {
   harnessName: 'ClimateNR harness',
   tabFile: 'climate-tab.json',
-  totalNodes: 131,
-  tabNodes: 130,               // flow nodes with z == tabId
+  totalNodes: 135,
+  tabNodes: 134,               // flow nodes with z == tabId
   tabId: '4158a6db1a01f479',
   tabLabel: 'Climate',
   allowedGroups: ['11b8876a7b7e5539', 'cdd6bc3a70d5012e', '85e909c93386b7a6', 'a2e65bc36447190d'], // owned by SomfyNR
