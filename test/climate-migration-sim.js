@@ -33,10 +33,22 @@ const countPh = (o) => Object.keys(o).reduce((a, k) => {
 const repoPhCount = tab.reduce((a, n) => a + countPh(n), 0);
 
 // live old flow: repo tab minus updater set, placeholders filled with REAL_<name>
+// (v0.5.2: the swept sensor topics use the REAL device ids, so the sim proves
+// the actual first-update toast count and byte-identical topic carry-over)
+const REAL_VALUES = {
+  SHELLY_HT_BADKAMER: 'shellyplusht-badkamer',
+  SHELLY_HT_SLAAPKAMER: 'shellyplusht-slaapkamer',
+  SHELLY_HT_GYM: 'shellyplusht-gym',
+  SHELLY_HT_2EVERDIEPING: 'shellyplusht-2everdieping',
+  SHELLY_HT_KINDERKAMER: 'shellyplusht-kinderkamer',
+  SHELLY_WD_WOONKAMER_HUM: 'ShellyWallDisplay2xi-Woonkamer',
+  SHELLY_WD_WOONKAMER: 'ShellyWallDisplayx2i-Woonkamer',
+  DOMOTICZ_DEVICE_STROOM: 'Stroom',
+};
 const live = tab.filter(n => !(n.id || '').startsWith('clu'))
   .map(n => { const c = JSON.parse(JSON.stringify(n));
     (function fill(o) { for (const k of Object.keys(o)) { const v = o[k];
-      if (typeof v === 'string' && PH.test(v)) o[k] = v.replace(/\$\{([^}]*)\}/g, (mm, nn) => 'REAL_' + nn);
+      if (typeof v === 'string' && PH.test(v)) o[k] = v.replace(/\$\{([^}]*)\}/g, (mm, nn) => REAL_VALUES[nn] || 'REAL_' + nn);
       else if (v && typeof v === 'object') fill(v); } })(c); return c; });
 const instance = live.concat(JSON.parse(JSON.stringify(boot)));
 
@@ -80,6 +92,19 @@ check(mwtw && /REAL_ZW_NODE_UTILITY/.test(mwtw.topic) && !mwtw.topic.includes('$
   'WTW state topic must carry the instance value, not the placeholder');
 const mInflux = merged.find(n => n.name === 'Direct to Influx');
 check(mInflux && /REAL_INFLUXDB_HOST/.test(mInflux.url || ''), 'Influx url must carry the instance value');
+// v0.5.2 sweep: the real sensor topics survive byte-identically (incl. both
+// Wall Display spellings and the domoticz Stroom topic)
+const SWEEP_KEEP = {
+  '0fea65c5eb2f81b4': 'shellies/shellyplusht-badkamer/status/temperature:0',
+  'be95e62d3b512ecc': 'shellies/ShellyWallDisplay2xi-Woonkamer/status/humidity:0',
+  '2ea7d0b5ec0b9dfe': 'shellies/ShellyWallDisplayx2i-Woonkamer/status/temperature:0',
+  '6083b042d1bf2092': 'shellies/ShellyWallDisplayx2i-Woonkamer/status/thermostat:0',
+  '75764cbd8030347a': 'domoticz/out/Stroom',
+};
+for (const [id, lit] of Object.entries(SWEEP_KEEP)) {
+  const n = merged.find(x => x.id === id);
+  check(n && n.topic === lit, `swept topic ${id} must stay "${lit}", got "${n && n.topic}"`);
+}
 check(flowStore.CLU_previous && flowStore.CLU_previous.flows !== flowStore.CLU_merged.flows,
   'rollback snapshot must not alias the merged flows');
 

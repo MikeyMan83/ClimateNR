@@ -2,9 +2,9 @@
 
 Versioned source of the **Climate** (room climate + WTW ventilation) Node-RED flow tab, extracted from a HeishaMoNR-based Node-RED instance (NR 5.0.1, dashboard DB1).
 
-- `climate-tab.json` — complete flow tab `Climate`: 135 nodes = 134 flow nodes + tab node (v0.1.0 baseline: 114, byte-verified against the 2026-12-02 export; v0.2.0 genericized; v0.3.0 self-update + OWM consolidation; v0.4.0 updater hardening; v0.5.0 drop-in carry-over + pre-flight/rollback fixes — see [CHANGELOG.md](CHANGELOG.md)).
+- `climate-tab.json` — complete flow tab `Climate`: 137 nodes = 136 flow nodes + tab node (v0.1.0 baseline: 114, byte-verified against the 2026-12-02 export; v0.2.0 genericized; v0.3.0 self-update + OWM consolidation; v0.4.0 updater hardening; v0.5.0 drop-in carry-over + pre-flight/rollback fixes; v0.5.1 catch/reporter + WTW state topic + cache-buster + bootstrap; v0.5.2 Shelly/Domoticz topic sweep — see [CHANGELOG.md](CHANGELOG.md)).
 - `version.json` — tab version (semver); bumped on every change, recorded in [CHANGELOG.md](CHANGELOG.md). Same protocol as HeishamonNR-update-tab.
-- `test/harness.js` — structural test harness; run `node test/harness.js` (currently 55/55 pass, incl. updater fixtures).
+- `test/harness.js` — structural test harness; run `node test/harness.js` (currently 230/230 pass, incl. updater fixtures).
 
 ## Contents (what the tab does)
 
@@ -37,6 +37,9 @@ Since v0.2.0 the tab is genericized: house-specific values are placeholders, not
 - `${INFLUXDB_HOST}` / `${INFLUXDB_ORG}` / `${INFLUXDB_BUCKET}` — `Direct to Influx` http request URL. (The core http request node also honors `msg.url`/`msg.headers` overrides if you prefer setting them from `env` in a preceding node.)
 - `${ZW_NODE_BATHROOM}` / `${ZW_DEVICE_BATHROOM_BUTTONS}` — Z-Wave bathroom 4-button scene topics.
 - `${ZW_NODE_UTILITY}` / `${ZW_DEVICE_WTW}` — Z-Wave WTW switch topics (command topics and, since v0.5.1, the state-feedback topic).
+- `${SHELLY_HT_BADKAMER}` / `${SHELLY_HT_SLAAPKAMER}` / `${SHELLY_HT_GYM}` / `${SHELLY_HT_2EVERDIEPING}` / `${SHELLY_HT_KINDERKAMER}` — Shelly Plus H&T device ids in the `shellies/<device>/status/...` topics (since v0.5.2).
+- `${SHELLY_WD_WOONKAMER}` / `${SHELLY_WD_WOONKAMER_HUM}` — Shelly Wall Display (X2i) device ids. Deliberately TWO distinct placeholders: the live tab carries two device spellings (`ShellyWallDisplayx2i-Woonkamer` for temperature/thermostat, `ShellyWallDisplay2xi-Woonkamer` for humidity); the humidity spelling is a suspected dead topic (typo), but carry-over preserves live behaviour byte-identically — verify the real hostname on the device before merging the two (since v0.5.2).
+- `${DOMOTICZ_DEVICE_STROOM}` — Domoticz device name in the `domoticz/out/<device>` P1 Stroom topic (since v0.5.2). `domoticz/in` stays literal: the standard house-independent Domoticz command topic.
 - `CLIMATE_ADMIN_BASE` (env, optional) — Admin API base for the self-updater; defaults to `http://127.0.0.1:1880`.
 - `CLIMATE_ADMIN_USER` / `CLIMATE_ADMIN_PASS` (env, optional) — adminAuth credentials for the self-updater; token kept in memory store only.
 
@@ -60,7 +63,7 @@ For an instance still running the old (pre-repo) flow, the migration is **additi
 1. Download `clu-bootstrap.json` (24 nodes: the updater's buttons, phase functions, http nodes, catch/reporter, toast and boot/version). It contains zero house values; its wires are all internal.
 2. Node-RED menu → Import → select the file → Import. The updater buttons and status text land on the shared `Zonneschermen` dashboard page (its `Control` and `Current State` groups, owned by SomfyNR) — those groups exist on any instance running the old flow, regardless of whether the Somfy pilot already ran. Nothing existing is modified or removed.
 3. Deploy. You now have [Check for updates] / [Update from GitHub] / [Rollback last update].
-4. Press [Update from GitHub]. The updater downloads the pinned tab, validates it, carries your local values over, checks the palette and deploys atomically. The toast reports how many values were kept (7 placeholder fields at v0.5.1) and any unfilled placeholders.
+4. Press [Update from GitHub]. The updater downloads the pinned tab, validates it, carries your local values over, checks the palette and deploys atomically. The toast reports how many values were kept (21 placeholder fields at v0.5.2) and any unfilled placeholders.
 5. Verify: Shelly temperature/humidity widgets update, the WTW switch responds, and after the merge delete `f158f20182dfa7d7` manually if it still exists (the merge never deletes). Anything off → [Rollback last update] re-deploys the pre-update snapshot.
 
 `node test/climate-migration-sim.js` from this repo simulates this exact path (old filled flow + imported bootstrap → update → deploy → rollback, plus the catch path) against the real updater code.
@@ -75,6 +78,6 @@ Security model: repo URL pinned; Admin API base is loopback by default (`CLIMATE
 
 ## Test
 
-`node test/harness.js` — structural assertions: tab node id/label, unique ids, wires stay in-tab, link contracts (incl. the 6 WP Input feeds), config-id allowlists, no subflow instances, version.json semver. Plus updater fixtures since v0.5.0: `clu0002` local version cross-checked against `version.json`, and the REAL `clu0046` merge (carry-over, snapshot deep-copy), `clu0052` palette pre-flight and `clu0048` result code executed against filled-instance fixtures. Since v0.5.1: catch/reporter wiring and message checks, the WTW state topic placeholderized, the download cache-buster, and `clu-bootstrap.json` subset checks (exact copy of the tab's updater nodes, internally wired, placeholder-free), 197/197.
+`node test/harness.js` — structural assertions: tab node id/label, unique ids, wires stay in-tab, link contracts (incl. the 6 WP Input feeds), config-id allowlists, no subflow instances, version.json semver. Plus updater fixtures since v0.5.0: `clu0002` local version cross-checked against `version.json`, and the REAL `clu0046` merge (carry-over, snapshot deep-copy), `clu0052` palette pre-flight and `clu0048` result code executed against filled-instance fixtures. Since v0.5.1: catch/reporter wiring and message checks, the WTW state topic placeholderized, the download cache-buster, and `clu-bootstrap.json` subset checks (exact copy of the tab's updater nodes, internally wired, placeholder-free). Since v0.5.2: the Shelly/Domoticz topic sweep (every `shellies/` and `domoticz/out/` mqtt-in topic placeholderized, `domoticz/in` stays literal, distinct Wall Display placeholders for the two live spellings) and a pre-sweep carry-over fixture proving the sweep changes nothing live, 230/230.
 
-`node test/climate-migration-sim.js` — simulates the one-time live migration path (old filled flow + imported `clu-bootstrap.json` → [Update from GitHub] → merge → palette → deploy → rollback, plus the catch path) with the REAL updater code and asserts the first-update report, 17/17.
+`node test/climate-migration-sim.js` — simulates the one-time live migration path (old filled flow + imported `clu-bootstrap.json` → [Update from GitHub] → merge → palette → deploy → rollback, plus the catch path) with the REAL updater code and asserts the first-update report (real device ids in the fixture since v0.5.2, byte-identical topic carry-over incl. both Wall Display spellings), 22/22.

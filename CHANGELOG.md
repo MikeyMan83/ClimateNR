@@ -3,6 +3,20 @@
 All notable changes to the `Climate` tab are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the tab version in `version.json` follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.2] - 2026-12-03
+
+### Changed
+- Shelly/Domoticz topic sweep: the 14 remaining house-literal sensor topics are now carry-over-protected placeholders (21 placeholder fields total, was 7):
+  - 10x Shelly Plus H&T topics → `shellies/${SHELLY_HT_<ROOM>}/status/{temperature|humidity}:0` (badkamer, slaapkamer, gym, 2e verdieping, kinderkamer).
+  - 3x Shelly Wall Display topics → `shellies/${SHELLY_WD_WOONKAMER}/status/{temperature|thermostat}:0` and `shellies/${SHELLY_WD_WOONKAMER_HUM}/status/humidity:0`. Deliberately two DISTINCT placeholder names: the live tab carries two device spellings (`ShellyWallDisplayx2i-Woonkamer` for temperature/thermostat — the RTC-critical feed — and `ShellyWallDisplay2xi-Woonkamer` for humidity). The humidity spelling is a suspected dead topic (typo), but carry-over preserves live behaviour byte-identically; verify the real hostname on the device before merging the two.
+  - `domoticz/out/Stroom` → `domoticz/out/${DOMOTICZ_DEVICE_STROOM}` (P1 Stroom feed).
+  - `domoticz/in` stays literal: the standard house-independent Domoticz command topic.
+- No functional node added/removed; exactly 14 `topic` fields changed, `clu0002` version bumped. First-update toast on the live old-flow instance now reports "21 local value(s) kept".
+
+### Tested
+- Harness 197→230: sweep node-by-node topic asserts, sweep-completeness rule (no `shellies/` or `domoticz/out/` literal may ship in an mqtt-in topic), the `domoticz/in` literal rule, the distinct-Wall-Display-placeholder guard, and a pre-sweep carry-over fixture (live fixture with the v0.5.1 literals → carry-over returns exactly those literals).
+- Migration sim 17→22: fixture now fills the swept topics with the REAL device ids and asserts the merged topics are byte-identical to the live values (incl. both Wall Display spellings and the domoticz Stroom topic).
+
 ## [0.5.1] - 2026-12-03
 
 ### Fixed

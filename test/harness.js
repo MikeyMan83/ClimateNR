@@ -9,6 +9,13 @@
  * nodes) and its reporter, the WTW state topic placeholder, the download
  * cache-buster, and that clu-bootstrap.json stays an exact, internally-wired,
  * placeholder-free subset of the pinned tab.
+ * v0.5.2: also asserts the Shelly/Domoticz topic sweep (every shellies/ and
+ * domoticz/out/ mqtt-in topic is placeholderized; domoticz/in stays literal as
+ * the house-independent Domoticz command topic), that the two Wall Display
+ * device spellings keep distinct placeholder names (do not "fix" them into one:
+ * both live values must carry over byte-identically until the real hostname is
+ * verified on the device), and that carry-over against a pre-sweep instance
+ * (v0.5.1 literals) returns exactly those literals.
  */
 const fs = require('fs');
 const path = require('path');
@@ -182,6 +189,44 @@ if (wtwN) {
     `WTW state topic "${wtwN.topic}" must be placeholderized (carry-over protected)`);
 }
 
+// --- Shelly + Domoticz topic sweep (v0.5.2) ---
+const SWEEP = {
+  'ef140ae02043d52d': 'shellies/${SHELLY_HT_BADKAMER}/status/humidity:0',
+  '0fea65c5eb2f81b4': 'shellies/${SHELLY_HT_BADKAMER}/status/temperature:0',
+  'f381c58476d5a0df': 'shellies/${SHELLY_HT_SLAAPKAMER}/status/humidity:0',
+  'a81cab6a8d89b57d': 'shellies/${SHELLY_HT_SLAAPKAMER}/status/temperature:0',
+  'f9065e74cc4c2b68': 'shellies/${SHELLY_HT_GYM}/status/humidity:0',
+  '6c1c9b2996ba9572': 'shellies/${SHELLY_HT_GYM}/status/temperature:0',
+  '8902af02c2873af1': 'shellies/${SHELLY_HT_2EVERDIEPING}/status/humidity:0',
+  '7958de4eeea7b1d2': 'shellies/${SHELLY_HT_2EVERDIEPING}/status/temperature:0',
+  'eca781ae2315324d': 'shellies/${SHELLY_HT_KINDERKAMER}/status/humidity:0',
+  '81a10e4de0328a2a': 'shellies/${SHELLY_HT_KINDERKAMER}/status/temperature:0',
+  'be95e62d3b512ecc': 'shellies/${SHELLY_WD_WOONKAMER_HUM}/status/humidity:0',
+  '2ea7d0b5ec0b9dfe': 'shellies/${SHELLY_WD_WOONKAMER}/status/temperature:0',
+  '6083b042d1bf2092': 'shellies/${SHELLY_WD_WOONKAMER}/status/thermostat:0',
+  '75764cbd8030347a': 'domoticz/out/${DOMOTICZ_DEVICE_STROOM}',
+};
+for (const [id, topic] of Object.entries(SWEEP)) {
+  const n = byId.get(id);
+  check(!!n && n.type === 'mqtt in', `sweep node ${id} missing or not an mqtt in`);
+  if (n) check(n.topic === topic, `sweep node ${id} topic "${n.topic}" != "${topic}"`);
+}
+// sweep completeness: no shellies/ or domoticz/out/ literal may ship in an mqtt-in topic
+const sweepRe = /\$\{[^}]*\}/;
+const literalSensors = nodes.filter(n => n.type === 'mqtt in' &&
+  (/^shellies\//.test(n.topic || '') || /^domoticz\/out\//.test(n.topic || '')) && !sweepRe.test(n.topic || ''));
+check(literalSensors.length === 0,
+  `unswept literal sensor topic(s): ${literalSensors.map(n => n.id + '=' + n.topic).join(', ')}`);
+// domoticz/in stays literal: the standard house-independent Domoticz command topic
+const domIn = byId.get('9592eda4804d5a4a');
+check(!!domIn && domIn.topic === 'domoticz/in', 'domoticz/in must stay the standard literal command topic');
+// the two Wall Display spellings keep DISTINCT placeholder names until the real
+// hostname is verified on the device (merging them would change live behaviour)
+check(SWEEP['be95e62d3b512ecc'].includes('${SHELLY_WD_WOONKAMER_HUM}') &&
+  SWEEP['2ea7d0b5ec0b9dfe'].includes('${SHELLY_WD_WOONKAMER}') &&
+  SWEEP['be95e62d3b512ecc'] !== SWEEP['2ea7d0b5ec0b9dfe'],
+  'Wall Display humidity and temp must use distinct placeholders (two live spellings)');
+
 // --- bootstrap file (v0.5.1): one-time drop-in for an old-flow instance ---
 const bootPath = path.join(root, 'clu-bootstrap.json');
 check(fs.existsSync(bootPath), 'clu-bootstrap.json missing');
@@ -286,6 +331,39 @@ if (coApi) {
   const r2 = coApi.carryOverTab(down2, JSON.parse(JSON.stringify(live)), own);
   check(r2.unfilled.length === 1 && r2.unfilled[0].id === 'fixture.new.node',
     `new-node fixture: got ${JSON.stringify(r2.unfilled)}`);
+
+  // unit (v0.5.2 drop-in proof): an instance still running the v0.5.1 LITERAL
+  // sensor topics keeps exactly those literals - the sweep changes nothing live
+  const PRE_SWEEP = {
+    'ef140ae02043d52d': 'shellies/shellyplusht-badkamer/status/humidity:0',
+    '0fea65c5eb2f81b4': 'shellies/shellyplusht-badkamer/status/temperature:0',
+    'f381c58476d5a0df': 'shellies/shellyplusht-slaapkamer/status/humidity:0',
+    'a81cab6a8d89b57d': 'shellies/shellyplusht-slaapkamer/status/temperature:0',
+    'f9065e74cc4c2b68': 'shellies/shellyplusht-gym/status/humidity:0',
+    '6c1c9b2996ba9572': 'shellies/shellyplusht-gym/status/temperature:0',
+    '8902af02c2873af1': 'shellies/shellyplusht-2everdieping/status/humidity:0',
+    '7958de4eeea7b1d2': 'shellies/shellyplusht-2everdieping/status/temperature:0',
+    'eca781ae2315324d': 'shellies/shellyplusht-kinderkamer/status/humidity:0',
+    '81a10e4de0328a2a': 'shellies/shellyplusht-kinderkamer/status/temperature:0',
+    'be95e62d3b512ecc': 'shellies/ShellyWallDisplay2xi-Woonkamer/status/humidity:0',
+    '2ea7d0b5ec0b9dfe': 'shellies/ShellyWallDisplayx2i-Woonkamer/status/temperature:0',
+    '6083b042d1bf2092': 'shellies/ShellyWallDisplayx2i-Woonkamer/status/thermostat:0',
+    '75764cbd8030347a': 'domoticz/out/Stroom',
+  };
+  const preSweepLive = JSON.parse(JSON.stringify(live));
+  for (const n of preSweepLive) {
+    if (PRE_SWEEP[n.id]) n.topic = PRE_SWEEP[n.id];
+  }
+  const down4 = JSON.parse(JSON.stringify(nodes));
+  const r4 = coApi.carryOverTab(down4, preSweepLive, own);
+  check(r4.carried === repoPhCount && r4.unfilled.length === 0,
+    `pre-sweep fixture: carried ${r4.carried} != ${repoPhCount} or unfilled ${r4.unfilled.length}`);
+  const badSweep = [];
+  for (const [id, lit] of Object.entries(PRE_SWEEP)) {
+    const n = down4.find(x => x.id === id);
+    if (!n || n.topic !== lit) badSweep.push(`${id}: "${n && n.topic}" != "${lit}"`);
+  }
+  check(badSweep.length === 0, `pre-sweep fixture: topics changed by carry-over: ${badSweep.join('; ')}`);
 
   // unit: code fields are never carried
   const down3 = [{ id: 'f', type: 'function', z: CFG.tabId, name: 'C', func: 'var x=/\\$\\{[^}]*\\}/;', wires: [] }];
