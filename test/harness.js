@@ -127,6 +127,168 @@ if (fs.existsSync(versionFile)) {
   check(/^\d+\.\d+\.\d+(-[A-Za-z0-9.]+)?$/.test(v || ''), `version "${v}" is not semver`);
 }
 
+// --- updater: local version marker (clu0002) must match version.json ---
+const repoVersion = fs.existsSync(versionFile)
+  ? JSON.parse(fs.readFileSync(versionFile, 'utf8')).version : null;
+check(!!repoVersion, 'version.json unreadable');
+const cluBoot = byId.get('clu0002');
+check(!!cluBoot && cluBoot.type === 'inject', 'clu0002 boot inject missing');
+const cluVer = cluBoot ? ((cluBoot.props || []).find(p => p.p === 'payload') || {}).v : null;
+check(cluVer === repoVersion, `clu0002 local version "${cluVer}" != version.json "${repoVersion}"`);
+
+// --- updater fixtures: exercise the REAL carry-over / palette / merge code ---
+const PH = /\$\{[^}]*\}/;
+const SKIP = { func: 1, info: 1, template: 1 };
+const own = (n) => n.id === CFG.tabId || n.z === CFG.tabId;
+function countPlaceholders(o) {
+  let c = 0;
+  for (const k of Object.keys(o)) {
+    if (SKIP[k]) continue;
+    const v = o[k];
+    if (typeof v === 'string' && PH.test(v)) c++;
+    else if (v && typeof v === 'object') c += countPlaceholders(v);
+  }
+  return c;
+}
+function anyPlaceholder(o) {
+  for (const k of Object.keys(o)) {
+    if (SKIP[k]) continue;
+    const v = o[k];
+    if (typeof v === 'string' && PH.test(v)) return k;
+    if (v && typeof v === 'object') { const r = anyPlaceholder(v); if (r) return k + '.' + r; }
+  }
+  return null;
+}
+function extractBlock(func, tag) {
+  const re = new RegExp('// \\[' + tag + ':begin\\]([\\s\\S]*?)// \\[' + tag + ':end\\]');
+  const m = (func || '').match(re);
+  check(!!m, `missing [${tag}] block in clu0046`);
+  return m ? m[1] : '';
+}
+const clu46 = byId.get('clu0046');
+check(!!clu46 && clu46.type === 'function', 'clu0046 merge node missing');
+const coApi = (() => {
+  try {
+    const code = extractBlock(clu46 && clu46.func, 'carryOver');
+    return new Function(code + '\nreturn { carryOverNode: carryOverNode, carryOverTab: carryOverTab };')();
+  } catch (e) { failures.push('carryOver block does not eval: ' + e.message); fail++; return null; }
+})();
+
+const repoPhCount = nodes.reduce((a, n) => a + countPlaceholders(n), 0);
+check(repoPhCount > 0, 'fixture expects the repo tab to ship placeholders');
+
+// live fixture: the running tab = real values, no updater nodes (bootstrap state)
+const live = JSON.parse(JSON.stringify(nodes))
+  .filter(n => !(n.id || '').startsWith('clu'))
+  .map(n => { const c = JSON.parse(JSON.stringify(n));
+    (function fill(o) { for (const k of Object.keys(o)) { const v = o[k];
+      if (typeof v === 'string' && PH.test(v)) o[k] = v.replace(/\$\{([^}]*)\}/g, function (mm, nn) { return 'REAL_' + nn; });
+      else if (v && typeof v === 'object') fill(v); } })(c); return c; });
+check(live.reduce((a, n) => a + countPlaceholders(n), 0) === 0, 'fixture: live tab still contains placeholders');
+
+if (coApi) {
+  // unit: full bootstrap carry-over keeps every instance value
+  const downloaded = JSON.parse(JSON.stringify(nodes));
+  const report = coApi.carryOverTab(downloaded, live, own);
+  check(report.carried === repoPhCount,
+    `bootstrap carry-over: carried ${report.carried} != ${repoPhCount}`);
+  check(report.unfilled.length === 0,
+    `bootstrap carry-over: unexpected unfilled: ${report.unfilled.map(u => u.id + ':' + u.fields.join(',')).join('; ')}`);
+  const leftover = [];
+  for (const n of downloaded) { const r = anyPlaceholder(n); if (r) leftover.push(n.id + '.' + r); }
+  check(leftover.length === 0, `bootstrap carry-over: placeholders survived: ${leftover.join(', ')}`);
+
+  // unit: new node with a placeholder and no local counterpart is reported
+  const down2 = JSON.parse(JSON.stringify(nodes));
+  down2.push({ id: 'fixture.new.node', type: 'http request', z: CFG.tabId, name: 'Fixture new',
+               url: 'https://${INFLUXDB_HOST}/new', wires: [] });
+  const r2 = coApi.carryOverTab(down2, JSON.parse(JSON.stringify(live)), own);
+  check(r2.unfilled.length === 1 && r2.unfilled[0].id === 'fixture.new.node',
+    `new-node fixture: got ${JSON.stringify(r2.unfilled)}`);
+
+  // unit: code fields are never carried
+  const down3 = [{ id: 'f', type: 'function', z: CFG.tabId, name: 'C', func: 'var x=/\\$\\{[^}]*\\}/;', wires: [] }];
+  const live3 = [{ id: 'f', type: 'function', z: CFG.tabId, name: 'C', func: "var y='${A}';", wires: [] }];
+  const r3 = coApi.carryOverTab(down3, live3, own);
+  check(r3.carried === 0 && down3[0].func.indexOf('x') !== -1, 'code fixture: func must never be carried');
+}
+
+// E2E: run the REAL clu0046 merge against the live fixture
+(function mergeSim() {
+  const flowStore = {};
+  const flowMock = { get: (k) => flowStore[k], set: (k, v) => { flowStore[k] = v; } };
+  let fn;
+  try { fn = new Function('flow', 'env', 'msg', clu46.func + '\n'); }
+  catch (e) { check(false, 'clu0046 does not parse: ' + e.message); return; }
+  flowStore.CLU_newTab = JSON.parse(JSON.stringify(nodes));
+  const msgIn = { statusCode: 200, payload: JSON.parse(JSON.stringify(live)), url: '', method: '', headers: {} };
+  const out = fn(flowMock, { get: () => undefined }, msgIn);
+  check(Array.isArray(out) && out[0] && out[0].method === 'GET' && String(out[0].url).indexOf('/nodes') !== -1,
+    'merge sim: should proceed to GET /nodes');
+  const stats = flowStore.CLU_stats || {};
+  check(stats.carried === repoPhCount, `merge sim: carried ${stats.carried} != ${repoPhCount}`);
+  check(stats.added + stats.updated === nodes.length, `merge sim: added(${stats.added})+updated(${stats.updated}) != ${nodes.length}`);
+  check(stats.added === nodes.filter(n => (n.id||'').startsWith('clu')).length, `merge sim: expected exactly the clu nodes to be added, got ${stats.added}`);
+  const merged = flowStore.CLU_merged.flows;
+  const tah = merged.find(n => n.name === 'Direct to Influx');
+  check(tah && /REAL_INFLUXDB_HOST/.test(tah.url || ''), 'merge sim: deployed url must carry the instance value');
+  check(merged.filter(own).reduce((a, n) => a + countPlaceholders(n), 0) === 0,
+    'merge sim: merged tab still contains placeholders');
+  // snapshot must be a deep copy, NOT the merged array (rollback would be a no-op)
+  check(flowStore.CLU_previous && flowStore.CLU_previous.flows !== merged,
+    'merge sim: CLU_previous snapshot must not alias the merged flows');
+  const prevPh = flowStore.CLU_previous.flows.reduce((a, n) => a + countPlaceholders(n), 0);
+  const prevHasClu = flowStore.CLU_previous.flows.some(n => (n.id || '').startsWith('clu'));
+  check(prevPh === 0 && !prevHasClu, 'merge sim: snapshot must be the pre-merge state');
+})();
+
+// E2E: run the REAL clu0052 palette pre-flight against fixtures
+(function paletteSim() {
+  const flowStore = {};
+  const flowMock = { get: (k) => flowStore[k], set: (k, v) => { flowStore[k] = v; } };
+  const clu52 = byId.get('clu0052');
+  check(!!clu52 && clu52.type === 'function', 'clu0052 palette node missing');
+  if (!clu52) return;
+  let fn;
+  try { fn = new Function('flow', 'env', 'msg', clu52.func + '\n'); }
+  catch (e) { check(false, 'clu0052 does not parse: ' + e.message); return; }
+  const pal = [
+    { types: ['inject', 'function', 'change', 'debug', 'catch', 'http request', 'json', 'smooth',
+              'mqtt in', 'mqtt out', 'link out', 'comment', 'delay', 'trigger', 'switch'] },
+    { types: ['ui_spacer', 'ui_chart', 'ui_text', 'ui_button', 'ui_toast'] },
+    { types: ['openweathermap in'] },
+  ];
+  flowStore.CLU_newTab = nodes;
+  flowStore.CLU_merged = { rev: null, flows: [] };
+  flowStore.CLU_adminBase = 'http://127.0.0.1:1880';
+  flowStore.CLU_token = null;
+  const out = fn(flowMock, { get: () => undefined }, { statusCode: 200, payload: pal, url: '', method: '', headers: {} });
+  check(Array.isArray(out) && out[0] && out[0].method === 'POST',
+    'palette sim: full palette must proceed to POST');
+  const out2 = fn(flowMock, { get: () => undefined }, { statusCode: 200, payload: pal.slice(0, 2), url: '', method: '', headers: {} });
+  check(Array.isArray(out2) && out2[1] && String(out2[1].payload).indexOf('openweathermap in') !== -1,
+    'palette sim: missing openweathermap must refuse');
+  check(String(out2[1].payload).indexOf('tab') === -1 && String(out2[1].payload).indexOf('group') === -1,
+    'palette sim: tab/group must be exempt from the palette check');
+})();
+
+// E2E: clu0048 result message reports carried values and unfilled placeholders
+(function resultSim() {
+  const clu48 = byId.get('clu0048');
+  check(!!clu48 && clu48.type === 'function', 'clu0048 result node missing');
+  if (!clu48) return;
+  let fn;
+  try { fn = new Function('flow', 'env', 'msg', clu48.func + '\n'); }
+  catch (e) { check(false, 'clu0048 does not parse: ' + e.message); return; }
+  const out = fn(null, null, { statusCode: 200, _stats: { added: 18, updated: 111, carried: 6 } });
+  check(String(out[0].payload).indexOf('6 local value(s) kept') !== -1,
+    'result sim: success message must mention carried values');
+  const out2 = fn(null, null, { statusCode: 200, _stats: { added: 1, updated: 0, carried: 0,
+    unfilled: [{ id: 'x', name: 'New node', fields: ['url'] }] } });
+  check(String(out2[0].payload).indexOf('UNFILLED') !== -1 && String(out2[0].payload).indexOf('New node') !== -1,
+    'result sim: unfilled placeholders must be reported');
+})();
+
 console.log(`${CFG.harnessName}: pass=${pass} fail=${fail}`);
 for (const f of failures) console.log(`  FAIL: ${f}`);
 process.exit(fail === 0 ? 0 : 1);

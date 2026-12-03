@@ -3,6 +3,16 @@
 All notable changes to the `Climate` tab are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the tab version in `version.json` follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-03
+
+### Added
+- Drop-in self-update: merge carry-over in `merge tab by id, prep POST /flows` (`clu0046`). When a downloaded node's id exists locally, every field the repo ships as a `${...}` placeholder keeps the locally-filled value; code fields (`func`, `info`, `template`) always come from the repo. A GitHub update no longer resets filled placeholders. The deploy toast reports the number of values kept and the nodes that still have unfilled placeholders (new nodes without a local counterpart).
+- Harness updater fixtures (28 -> 55 checks): `clu0002` local version cross-checked against `version.json` (the README already claimed this), and the real `clu0046` / `clu0052` / `clu0048` code executed against a filled-instance bootstrap fixture.
+
+### Fixed
+- Palette pre-flight refused every update (latent since v0.4.0, which never ran against a live instance): `tab` and `group` are editor constructs, never registered palette types, so they never appear in `GET /nodes` and the check reported them as missing. Both types are now exempt; the check also accepts module-shaped `GET /nodes` responses (`.nodes[].types`).
+- Rollback was a no-op (latent since v0.4.0): `clu0046` stored `CLU_previous` as a reference to the flows array and then merged in place, so [Rollback last update] would have re-deployed the merged state. The snapshot is now a deep copy; the harness asserts the snapshot is not the merged array and still matches the pre-merge state.
+
 ## [0.4.0] - 2026-12-02
 
 ### Added
