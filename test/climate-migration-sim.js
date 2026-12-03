@@ -1,0 +1,112 @@
+'use strict';
+/* Migration-path simulation: exactly what happens on the live instance.
+ * - local flows = old flow (repo tab minus clu nodes, every placeholder filled
+ *   with a stand-in REAL_ value) + the 24 bootstrap nodes imported from
+ *   clu-bootstrap.json (nothing removed, nothing else touched)
+ * - press [Update from GitHub] -> the REAL distributed brain (clu0040 ->
+ *   clu0042 -> clu0046 -> clu0052 -> clu0048) runs all phases
+ * - asserts: carry-over fills all placeholder fields, the merged deploy keeps
+ *   the instance values (incl. the WTW state topic), the toast reports what
+ *   the real toast will report, the catch path toasts instead of stalling,
+ *   and rollback re-deploys the pre-update state.
+ */
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const tab = JSON.parse(fs.readFileSync(path.join(root, 'climate-tab.json'), 'utf8'));
+const boot = JSON.parse(fs.readFileSync(path.join(root, 'clu-bootstrap.json'), 'utf8'));
+const repoVersion = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8')).version;
+const byId = Object.fromEntries(tab.map(n => [n.id, n]));
+
+let pass = 0, fail = 0; const failures = [];
+const check = (c, m) => { if (c) pass++; else { fail++; failures.push(m); } };
+
+const PH = /\$\{[^}]*\}/;
+const SKIP = { func: 1, info: 1, template: 1 };
+const countPh = (o) => Object.keys(o).reduce((a, k) => {
+  if (SKIP[k] || k === 'wires') return a;
+  const v = o[k];
+  if (typeof v === 'string' && PH.test(v)) return a + 1;
+  if (v && typeof v === 'object') return a + countPh(v);
+  return a;
+}, 0);
+const repoPhCount = tab.reduce((a, n) => a + countPh(n), 0);
+
+// live old flow: repo tab minus updater set, placeholders filled with REAL_<name>
+const live = tab.filter(n => !(n.id || '').startsWith('clu'))
+  .map(n => { const c = JSON.parse(JSON.stringify(n));
+    (function fill(o) { for (const k of Object.keys(o)) { const v = o[k];
+      if (typeof v === 'string' && PH.test(v)) o[k] = v.replace(/\$\{([^}]*)\}/g, (mm, nn) => 'REAL_' + nn);
+      else if (v && typeof v === 'object') fill(v); } })(c); return c; });
+const instance = live.concat(JSON.parse(JSON.stringify(boot)));
+
+// run a clu function node with mocked flow context
+const flowStore = {};
+const flowMock = { get: (k) => flowStore[k], set: (k, v) => { flowStore[k] = v; } };
+const envMock = { get: () => undefined };
+const run = (id, msg) => {
+  const fn = new Function('flow', 'env', 'msg', byId[id].func + '\n');
+  return fn(flowMock, envMock, msg);
+};
+
+// 1. boot inject (clu0002 fires at startup with the local version)
+flowMock.set('CLU_localVersion', repoVersion);
+let r = run('clu0013', { payload: repoVersion });
+check(flowStore.CLU_repo === 'MikeyMan83/NR-Climate', 'boot: CLU_repo set');
+check(flowStore.CLU_adminBase === 'http://127.0.0.1:1880', 'boot: loopback admin base default');
+
+// 2. press [Update from GitHub]
+r = run('clu0040', { payload: 'update' });
+check(r && r.url.includes('raw.githubusercontent.com/MikeyMan83/NR-Climate/main/climate-tab.json?t='),
+  'update prep must cache-bust the pinned raw URL');
+
+// 3. tab downloaded (CDN fresh thanks to the buster); clu0041 returns text (ret: txt)
+r = run('clu0042', { statusCode: 200, payload: JSON.stringify(tab) });
+check(Array.isArray(r) && r[1] && r[1].url.endsWith('/flows'),
+  'validation should proceed to GET /flows (no adminAuth configured)');
+
+// 4. GET /flows returns the live instance flows
+r = run('clu0046', { statusCode: 200, payload: JSON.parse(JSON.stringify(instance)) });
+check(Array.isArray(r) && r[0] && r[0].url.endsWith('/nodes'), 'merge should proceed to GET /nodes');
+const stats = flowStore.CLU_stats || {};
+check(stats.carried === repoPhCount, `carried ${stats.carried} != ${repoPhCount} placeholder fields`);
+check(stats.unfilled.length === 0, `unexpected unfilled: ${JSON.stringify(stats.unfilled)}`);
+check(stats.added === 0 && stats.updated === tab.length,
+  `bootstrap replace: added(${stats.added})/updated(${stats.updated}) must be 0/${tab.length} (all tab nodes exist locally after the bootstrap import)`);
+const merged = (flowStore.CLU_merged || {}).flows || [];
+check(merged.length === instance.length, `merged ${merged.length} != ${instance.length} nodes`);
+const mwtw = merged.find(n => n.id === 'a51fd090f7fd4828');
+check(mwtw && /REAL_ZW_NODE_UTILITY/.test(mwtw.topic) && !mwtw.topic.includes('${'),
+  'WTW state topic must carry the instance value, not the placeholder');
+const mInflux = merged.find(n => n.name === 'Direct to Influx');
+check(mInflux && /REAL_INFLUXDB_HOST/.test(mInflux.url || ''), 'Influx url must carry the instance value');
+check(flowStore.CLU_previous && flowStore.CLU_previous.flows !== flowStore.CLU_merged.flows,
+  'rollback snapshot must not alias the merged flows');
+
+// 5. palette pre-flight (fixture built from exactly the tab's own types)
+const tabTypes = [...new Set(tab.map(n => n.type).filter(t => t && t !== 'tab'))];
+r = run('clu0052', { statusCode: 200, payload: [{ types: tabTypes }] });
+check(Array.isArray(r) && r[0] && r[0].method === 'POST', 'palette OK should produce the deploy POST');
+let deployed = null; try { deployed = JSON.parse(r[0].payload); } catch (e) {}
+check(deployed && Array.isArray(deployed.flows) && deployed.flows.length === instance.length,
+  'deploy body must be the merged flow array');
+
+// 6. deploy result -> toast
+r = run('clu0048', { statusCode: 200, _stats: stats });
+check(r && r[0] && String(r[0].payload).includes(stats.carried + ' local value(s) kept'),
+  'success toast must report the carried count');
+
+// 7. catch path: an http failure toasts instead of stalling silently (v0.5.1)
+r = run('clu0063', { error: { message: 'connect ETIMEDOUT', source: { id: 'clu0041', name: 'raw climate-tab.json' } } });
+check(r && String(r.payload).includes('Updater HTTP error') && String(r.payload).includes('raw climate-tab.json'),
+  'catch reporter must toast the failed node');
+
+// 8. rollback re-deploys the pre-update state
+r = run('clu0061', {});
+let rolled = null; try { rolled = JSON.parse(r[0].payload); } catch (e) {}
+check(rolled && JSON.stringify(rolled.flows) === JSON.stringify(instance),
+  'rollback body must be byte-identical to the pre-update instance flows');
+
+console.log(`climate migration sim: pass=${pass} fail=${fail}`);
+for (const f of failures) console.log('  FAIL: ' + f);
+process.exit(fail ? 1 : 0);

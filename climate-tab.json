@@ -1087,7 +1087,7 @@
     "type": "mqtt in",
     "z": "4158a6db1a01f479",
     "name": "",
-    "topic": "zwave/19/37/1/targetValue",
+    "topic": "zwave/${ZW_NODE_UTILITY}/${ZW_DEVICE_WTW}/1/targetValue",
     "qos": "2",
     "datatype": "auto-detect",
     "broker": "92e5b2c.00a8b5",
@@ -2566,7 +2566,7 @@
     "props": [
       {
         "p": "payload",
-        "v": "0.5.0",
+        "v": "0.5.1",
         "vt": "str"
       }
     ],
@@ -2701,7 +2701,7 @@
     "type": "function",
     "z": "4158a6db1a01f479",
     "name": "prep tab download",
-    "func": "msg.method='GET';\nmsg.url='https://raw.githubusercontent.com/'+flow.get('CLU_repo','memory')+'/main/climate-tab.json';\nmsg.headers={'User-Agent':'NR-Climate-updater'};\nreturn msg;\n",
+    "func": "msg.method='GET';\n// cache-buster: raw.githubusercontent.com's CDN can serve a stale file for a few\n// minutes after a push; the buster makes an update right after a release fetch\n// the fresh pinned tab.\nmsg.url='https://raw.githubusercontent.com/'+flow.get('CLU_repo','memory')+'/main/climate-tab.json?t='+Math.floor(Date.now()/1000);\nmsg.headers={'User-Agent':'NR-Climate-updater'};\nreturn msg;\n",
     "outputs": 1,
     "x": 150,
     "y": 1520,
@@ -2950,6 +2950,44 @@
     "wires": [
       [
         "clu0047"
+      ]
+    ]
+  },
+  {
+    "id": "clu0062",
+    "type": "catch",
+    "z": "4158a6db1a01f479",
+    "name": "Catch: HTTP errors",
+    "scope": [
+      "clu0011",
+      "clu0041",
+      "clu0043",
+      "clu0045",
+      "clu0047",
+      "clu0051"
+    ],
+    "uncaught": false,
+    "x": 150,
+    "y": 2060,
+    "wires": [
+      [
+        "clu0063"
+      ]
+    ]
+  },
+  {
+    "id": "clu0063",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "Catch: report updater HTTP errors",
+    "func": "// v0.5.1: turns updater HTTP failures (connection refused, timeout, DNS) into a\n// toast instead of letting the phase machine stall silently. Fed by clu0062,\n// which is scoped to the updater's six http nodes. Nothing was deployed when\n// this fires; press [Update from GitHub] to retry.\nvar e = msg.error || {};\nvar src = (e.source && (e.source.name || e.source.id)) || 'an updater http node';\nmsg.payload = 'Updater HTTP error in \"' + src + '\": ' + (e.message || 'unknown error') + ' Nothing was deployed. Press [Update from GitHub] to retry.';\nmsg.topic = 'CLU error';\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 150,
+    "y": 2100,
+    "wires": [
+      [
+        "clu0049"
       ]
     ]
   }

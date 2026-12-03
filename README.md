@@ -36,7 +36,7 @@ Since v0.2.0 the tab is genericized: house-specific values are placeholders, not
 - `${INFLUXDB_TOKEN}` — InfluxDB write token (`Send Test Data` inject node headers).
 - `${INFLUXDB_HOST}` / `${INFLUXDB_ORG}` / `${INFLUXDB_BUCKET}` — `Direct to Influx` http request URL. (The core http request node also honors `msg.url`/`msg.headers` overrides if you prefer setting them from `env` in a preceding node.)
 - `${ZW_NODE_BATHROOM}` / `${ZW_DEVICE_BATHROOM_BUTTONS}` — Z-Wave bathroom 4-button scene topics.
-- `${ZW_NODE_UTILITY}` / `${ZW_DEVICE_WTW}` — Z-Wave WTW switch topics.
+- `${ZW_NODE_UTILITY}` / `${ZW_DEVICE_WTW}` — Z-Wave WTW switch topics (command topics and, since v0.5.1, the state-feedback topic).
 - `CLIMATE_ADMIN_BASE` (env, optional) — Admin API base for the self-updater; defaults to `http://127.0.0.1:1880`.
 - `CLIMATE_ADMIN_USER` / `CLIMATE_ADMIN_PASS` (env, optional) — adminAuth credentials for the self-updater; token kept in memory store only.
 
@@ -51,7 +51,19 @@ This repo is the versioned source of the tab; merge into the running flow by nod
 The tab updates itself from this repo, modeled on the HeishamonNR-update-tab pattern (in-flow Admin API, no scripts/SSH). Two buttons on the shared `Zonneschermen` dashboard page:
 
 - **Check for updates** — fetches `version.json` via the GitHub API and compares with the installed version (boot inject `clu0002` carries the local version; bump it with every release, the harness cross-checks it against `version.json`). Result in the **Update status** text.
-- **Update from GitHub** — downloads `climate-tab.json` from the pinned raw URL, validates it (JSON array, unique ids, tab node `4158a6db1a01f479` present), merges into the running flows **by node id** via the Admin API (`GET /flows`, palette pre-flight via `GET /nodes`, atomic `POST /flows` with rev conflict check), reports via toast. v0.4.0 adds a pre-update snapshot (memory store) and a **[Rollback last update]** button that re-deploys it. v0.5.0 makes the merge a true drop-in: **carry-over** keeps every locally-filled value where the repo ships a `${...}` placeholder (code fields `func`/`info`/`template` always come from the repo), the deploy toast reports carried values and any unfilled placeholders, the pre-flight no longer refuses on the editor constructs `tab`/`group` (fixed, see CHANGELOG), and the rollback snapshot is a deep copy instead of an alias of the merged array (fixed, see CHANGELOG). Nodes removed from the repo (e.g. `f158f20182dfa7d7` in v0.3.0) must be deleted manually on the instance after merge.
+- **Update from GitHub** — downloads `climate-tab.json` from the pinned raw URL (cache-busted since v0.5.1, so an update right after a release cannot fetch a stale CDN copy), validates it (JSON array, unique ids, tab node `4158a6db1a01f479` present), merges into the running flows **by node id** via the Admin API (`GET /flows`, palette pre-flight via `GET /nodes`, atomic `POST /flows` with rev conflict check), reports via toast. v0.4.0 adds a pre-update snapshot (memory store) and a **[Rollback last update]** button that re-deploys it. v0.5.0 makes the merge a true drop-in: **carry-over** keeps every locally-filled value where the repo ships a `${...}` placeholder (code fields `func`/`info`/`template` always come from the repo), the deploy toast reports carried values and any unfilled placeholders, the pre-flight no longer refuses on the editor constructs `tab`/`group` (fixed, see CHANGELOG), and the rollback snapshot is a deep copy instead of an alias of the merged array (fixed, see CHANGELOG). v0.5.1 adds a catch node scoped to the updater's six http nodes with a reporter, so a failed HTTP call during an update (connection refused, timeout, DNS) toasts which node failed instead of stalling silently. Nodes removed from the repo (e.g. `f158f20182dfa7d7` in v0.3.0) must be deleted manually on the instance after merge.
+
+### Bootstrap the self-updater on a live old-flow instance (one-time migration, since v0.5.1)
+
+For an instance still running the old (pre-repo) flow, the migration is **additive — do NOT delete the old tab first**. The repo tab ships `${...}` placeholders, not values; the values that fill them live in the old tab's nodes, and the updater's carry-over merge reads them from there.
+
+1. Download `clu-bootstrap.json` (24 nodes: the updater's buttons, phase functions, http nodes, catch/reporter, toast and boot/version). It contains zero house values; its wires are all internal.
+2. Node-RED menu → Import → select the file → Import. The updater buttons and status text land on the shared `Zonneschermen` dashboard page (its `Control` and `Current State` groups, owned by SomfyNR) — those groups exist on any instance running the old flow, regardless of whether the Somfy pilot already ran. Nothing existing is modified or removed.
+3. Deploy. You now have [Check for updates] / [Update from GitHub] / [Rollback last update].
+4. Press [Update from GitHub]. The updater downloads the pinned tab, validates it, carries your local values over, checks the palette and deploys atomically. The toast reports how many values were kept (7 placeholder fields at v0.5.1) and any unfilled placeholders.
+5. Verify: Shelly temperature/humidity widgets update, the WTW switch responds, and after the merge delete `f158f20182dfa7d7` manually if it still exists (the merge never deletes). Anything off → [Rollback last update] re-deploys the pre-update snapshot.
+
+`node test/climate-migration-sim.js` from this repo simulates this exact path (old filled flow + imported bootstrap → update → deploy → rollback, plus the catch path) against the real updater code.
 
 Security model: repo URL pinned; Admin API base is loopback by default (`CLIMATE_ADMIN_BASE` env override); adminAuth credentials only from `CLIMATE_ADMIN_USER`/`CLIMATE_ADMIN_PASS` env vars; bearer token and downloaded tab live only in the memory context store. Nothing credential-like is committed.
 
@@ -63,4 +75,6 @@ Security model: repo URL pinned; Admin API base is loopback by default (`CLIMATE
 
 ## Test
 
-`node test/harness.js` — structural assertions: tab node id/label, unique ids, wires stay in-tab, link contracts (incl. the 6 WP Input feeds), config-id allowlists, no subflow instances, version.json semver. Plus updater fixtures since v0.5.0: `clu0002` local version cross-checked against `version.json`, and the REAL `clu0046` merge (carry-over, snapshot deep-copy), `clu0052` palette pre-flight and `clu0048` result code executed against filled-instance fixtures.
+`node test/harness.js` — structural assertions: tab node id/label, unique ids, wires stay in-tab, link contracts (incl. the 6 WP Input feeds), config-id allowlists, no subflow instances, version.json semver. Plus updater fixtures since v0.5.0: `clu0002` local version cross-checked against `version.json`, and the REAL `clu0046` merge (carry-over, snapshot deep-copy), `clu0052` palette pre-flight and `clu0048` result code executed against filled-instance fixtures. Since v0.5.1: catch/reporter wiring and message checks, the WTW state topic placeholderized, the download cache-buster, and `clu-bootstrap.json` subset checks (exact copy of the tab's updater nodes, internally wired, placeholder-free), 197/197.
+
+`node test/climate-migration-sim.js` — simulates the one-time live migration path (old filled flow + imported `clu-bootstrap.json` → [Update from GitHub] → merge → palette → deploy → rollback, plus the catch path) with the REAL updater code and asserts the first-update report, 17/17.

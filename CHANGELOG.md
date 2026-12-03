@@ -3,6 +3,17 @@
 All notable changes to the `Climate` tab are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the tab version in `version.json` follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-03
+
+### Fixed
+- Silent-stall gap: the updater had no catch node at all, so a failed HTTP call during an update (connection refused, timeout, DNS) never reached the toast - the phase machine simply stopped with no feedback. New `Catch: HTTP errors` (`clu0062`), scoped to the updater's six http nodes, feeds a reporter (`clu0063`) that toasts which node failed and that nothing was deployed.
+- The WTW state-feedback topic (`a51fd090f7fd4828`) still carried the house literal `zwave/19/37/1/targetValue` while its command siblings were placeholderized - safe for the first update (repo == live) but not carry-over-protected. Now `zwave/${ZW_NODE_UTILITY}/${ZW_DEVICE_WTW}/1/targetValue`, so updates keep the instance value like every other house value.
+- Cache-buster added to the pinned raw download URL (`clu0040`): raw.githubusercontent.com's CDN can serve a stale file for a few minutes after a push (observed ~4 min during the SomfyNR releases); the buster makes an update right after a release fetch the fresh pinned tab.
+
+### Added
+- `clu-bootstrap.json`: the 24-node updater set (buttons, phase functions, http nodes, catch/reporter, toast, boot/version), zero house values, wires all internal. One-time drop-in for an instance still running the old flow: import just this file, deploy, press [Update from GitHub] - the existing tab and its values are NOT removed first; the carry-over merge needs them in place. The updater dashboard widgets live on SomfyNR-owned groups of the shared `Zonneschermen` page, which exist live regardless of pilot order. The harness asserts the bootstrap file stays an exact subset of the pinned tab.
+- `test/climate-migration-sim.js`: runs the REAL distributed brain through the exact live-migration path (old filled flow + imported bootstrap nodes -> update -> merge -> palette -> deploy -> rollback, plus the new catch path) and asserts the first-update report.
+
 ## [0.5.0] - 2026-12-03
 
 ### Added

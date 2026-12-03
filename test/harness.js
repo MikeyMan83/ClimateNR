@@ -5,6 +5,10 @@
  * HEAT-PUMP CRITICAL: the link outs into the HeishaMoNR [WP Input] tab (incl. the
  * RTC room-temperature feed from "Woonkamer Shelly HT Temp") are asserted here.
  * Run from the repo root: node test/harness.js
+ * v0.5.1: also asserts the updater catch node (clu0062 scoped to the six http
+ * nodes) and its reporter, the WTW state topic placeholder, the download
+ * cache-buster, and that clu-bootstrap.json stays an exact, internally-wired,
+ * placeholder-free subset of the pinned tab.
  */
 const fs = require('fs');
 const path = require('path');
@@ -12,8 +16,8 @@ const path = require('path');
 const CFG = {
   harnessName: 'ClimateNR harness',
   tabFile: 'climate-tab.json',
-  totalNodes: 135,
-  tabNodes: 134,               // flow nodes with z == tabId
+  totalNodes: 137,
+  tabNodes: 136,               // flow nodes with z == tabId
   tabId: '4158a6db1a01f479',
   tabLabel: 'Climate',
   allowedGroups: ['11b8876a7b7e5539', 'cdd6bc3a70d5012e', '85e909c93386b7a6', 'a2e65bc36447190d'], // owned by SomfyNR
@@ -135,6 +139,83 @@ const cluBoot = byId.get('clu0002');
 check(!!cluBoot && cluBoot.type === 'inject', 'clu0002 boot inject missing');
 const cluVer = cluBoot ? ((cluBoot.props || []).find(p => p.p === 'payload') || {}).v : null;
 check(cluVer === repoVersion, `clu0002 local version "${cluVer}" != version.json "${repoVersion}"`);
+
+// --- updater: catch node (v0.5.1) ---
+const catchN = byId.get('clu0062');
+check(!!catchN && catchN.type === 'catch', 'clu0062 catch node missing or wrong type');
+if (catchN) {
+  const expectedScope = ['clu0011', 'clu0041', 'clu0043', 'clu0045', 'clu0047', 'clu0051'];
+  check(JSON.stringify(catchN.scope) === JSON.stringify(expectedScope),
+    `clu0062 scope ${JSON.stringify(catchN.scope)} != the updater's six http nodes`);
+  check(catchN.uncaught === false, 'clu0062 must not catch uncaught errors');
+  check(JSON.stringify(catchN.wires || []) === JSON.stringify([['clu0063']]), 'clu0062 not wired to clu0063');
+}
+const repN = byId.get('clu0063');
+check(!!repN && repN.type === 'function', 'clu0063 reporter missing or wrong type');
+if (repN) {
+  check(JSON.stringify(repN.wires || []) === JSON.stringify([['clu0049']]), 'clu0063 not wired to the toast');
+  let repFn;
+  try { repFn = new Function('msg', repN.func + '\n'); }
+  catch (e) { check(false, 'clu0063 does not parse: ' + e.message); }
+  if (repFn) {
+    const out = repFn({ error: { message: 'connect ECONNREFUSED', source: { id: 'clu0045', name: 'GET /flows (admin API)' } } });
+    check(String(out.payload).indexOf('Updater HTTP error') !== -1 &&
+          String(out.payload).indexOf('GET /flows (admin API)') !== -1 &&
+          String(out.payload).indexOf('Nothing was deployed') !== -1,
+      'clu0063 reporter must name the failed node and state nothing was deployed');
+  }
+}
+
+// --- updater: cache-buster on the pinned download URL (v0.5.1) ---
+const dlN = byId.get('clu0040');
+check(!!dlN, 'clu0040 download prep missing');
+if (dlN) {
+  check(dlN.func.includes('?t=') && dlN.func.includes('Math.floor(Date.now()/1000)'),
+    'clu0040 must cache-bust the raw GitHub URL');
+}
+
+// --- WTW state topic placeholderized (v0.5.1) ---
+const wtwN = byId.get('a51fd090f7fd4828');
+check(!!wtwN && wtwN.type === 'mqtt in', 'a51fd090f7fd4828 WTW state node missing');
+if (wtwN) {
+  check(wtwN.topic === 'zwave/${ZW_NODE_UTILITY}/${ZW_DEVICE_WTW}/1/targetValue',
+    `WTW state topic "${wtwN.topic}" must be placeholderized (carry-over protected)`);
+}
+
+// --- bootstrap file (v0.5.1): one-time drop-in for an old-flow instance ---
+const bootPath = path.join(root, 'clu-bootstrap.json');
+check(fs.existsSync(bootPath), 'clu-bootstrap.json missing');
+if (fs.existsSync(bootPath)) {
+  const bootNodes = JSON.parse(fs.readFileSync(bootPath, 'utf8'));
+  check(Array.isArray(bootNodes), 'bootstrap file is not a JSON array');
+  const tabClu = nodes.filter(n => (n.id || '').startsWith('clu'));
+  check(bootNodes.length === tabClu.length,
+    `bootstrap node count ${bootNodes.length} != updater set ${tabClu.length}`);
+  check(bootNodes.every(n => (n.id || '').startsWith('clu')), 'bootstrap file contains non-clu nodes');
+  for (const bnode of bootNodes) {
+    const tnode = byId.get(bnode.id);
+    check(!!tnode, `bootstrap node ${bnode.id} not in the pinned tab`);
+    if (tnode) check(JSON.stringify(tnode) === JSON.stringify(bnode), `bootstrap node ${bnode.id} differs from the tab node`);
+  }
+  const bIds = new Set(bootNodes.map(n => n.id));
+  const bootPhRe = /\$\{[^}]*\}/;
+  const bootSkip = { func: 1, info: 1, template: 1, wires: 1 };
+  const bootPhCount = (o) => Object.keys(o).reduce((a, k) => {
+    if (bootSkip[k]) return a;
+    const v = o[k];
+    if (typeof v === 'string' && bootPhRe.test(v)) return a + 1;
+    if (v && typeof v === 'object') return a + bootPhCount(v);
+    return a;
+  }, 0);
+  for (const bnode of bootNodes) {
+    for (const w of (bnode.wires || [])) for (const tgt of w) {
+      check(bIds.has(tgt), `bootstrap wire ${bnode.id} -> ${tgt} leaves the updater set`);
+    }
+    if (bnode.z) check(bnode.z === CFG.tabId, `bootstrap node ${bnode.id} z != live tab id`);
+    if (bnode.group) check(CFG.allowedGroups.includes(bnode.group), `bootstrap node ${bnode.id} group not in the SomfyNR-owned allowlist`);
+    check(bootPhCount(bnode) === 0, `bootstrap node ${bnode.id} ships a field placeholder`);
+  }
+}
 
 // --- updater fixtures: exercise the REAL carry-over / palette / merge code ---
 const PH = /\$\{[^}]*\}/;
