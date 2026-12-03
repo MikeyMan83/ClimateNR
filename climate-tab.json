@@ -2818,3 +2818,177 @@
     "type": "function",
     "z": "4158a6db1a01f479",
     "name": "merge tab by id, prep POST /flows",
+    "func": "var raw=msg.payload;\nif(msg.statusCode===401){ flow.set('CLU_token',null,'memory'); return [null,{payload:'Admin API refused (401). Press [Update from GitHub] again to re-login.',topic:'CLU error'}]; }\nvar isV2 = !Array.isArray(raw) && raw && Array.isArray(raw.flows);\nvar flows = isV2 ? raw.flows : (Array.isArray(raw)?raw:null);\nvar rev = isV2 ? raw.rev : null;\nif(!flows){ return [null,{payload:'Cannot read flows via Admin API (status '+msg.statusCode+'). Set CLIMATE_ADMIN_BASE if needed.',topic:'CLU error'}]; }\n// snapshot for [Rollback last update]: deep copy - the merge below mutates\n// `flows` in place, an aliased snapshot would roll back to the merged state.\nflow.set('CLU_previous', {rev:rev, flows:JSON.parse(JSON.stringify(flows))}, 'memory');\nvar tab=flow.get('CLU_newTab','memory');\nvar TABID='4158a6db1a01f479';\nvar ownedFn=function(n){ return n && (n.id===TABID || n.z===TABID); };\n// [carryOver:begin]\n// Drop-in merge helper (P0). The repo ships ${...} placeholders for house-specific\n// values; the instance carries the filled values. carryOverNode copies every local\n// value into its downloaded counterpart whenever the downloaded field is a\n// placeholder and the local field is a filled string. Code fields (func, info,\n// template) are never touched: they legitimately contain ${} inside JS and must\n// always come from the repo. Returns the number of values carried.\nvar CO_SKIP = { func: 1, info: 1, template: 1 };\nvar CO_RE = /\\$\\{[^}]*\\}/;\nfunction coIsPh(v) { return typeof v === 'string' && CO_RE.test(v); }\nfunction carryOverNode(down, local) {\n    var carried = 0;\n    if (!down || !local || typeof down !== 'object' || typeof local !== 'object') return 0;\n    for (var k in down) {\n        if (CO_SKIP[k]) continue;\n        var d = down[k], l = local[k];\n        if (coIsPh(d)) {\n            if (typeof l === 'string' && l.length > 0 && !coIsPh(l)) { down[k] = l; carried++; }\n        } else if (d && typeof d === 'object' && l && typeof l === 'object') {\n            carried += carryOverNode(d, l);\n        }\n    }\n    return carried;\n}\n// carryOverTab(downloaded, localFlows, ownedFn):\n//  - applies carry-over to every downloaded node that exists locally\n//  - collects the report: carried count and per-node list of placeholders that\n//    stayed unfilled (no local counterpart, or local value is itself a placeholder)\nfunction carryOverTab(downloaded, localFlows, ownedFn) {\n    var localById = {};\n    for (var i = 0; i < localFlows.length; i++) localById[localFlows[i].id] = localFlows[i];\n    var carried = 0, unfilled = [], seen = {};\n    function scan(o, acc) {\n        for (var k in o) {\n            if (CO_SKIP[k]) continue;\n            var v = o[k];\n            if (coIsPh(v)) acc.push(k);\n            else if (v && typeof v === 'object') scan(v, acc);\n        }\n    }\n    for (var j = 0; j < downloaded.length; j++) {\n        var n = downloaded[j]; seen[n.id] = 1;\n        var local = localById[n.id];\n        if (local) carried += carryOverNode(n, local);\n        if (ownedFn(n)) {\n            var fields = [];\n            scan(n, fields);\n            if (fields.length) unfilled.push({ id: n.id, name: n.name || n.id, fields: fields.slice(0, 4) });\n        }\n    }\n    return { carried: carried, unfilled: unfilled };\n}\n// [carryOver:end]\nvar report = carryOverTab(tab, flows, ownedFn);\nvar map={}; for(var i2=0;i2<flows.length;i2++){ map[flows[i2].id]=i2; }\nvar added=0, updated=0;\nfor(var j2=0;j2<tab.length;j2++){ var n2=tab[j2]; if(map[n2.id]!==undefined){ flows[map[n2.id]]=n2; updated++; } else { flows.push(n2); map[n2.id]=flows.length-1; added++; } }\nflow.set('CLU_merged', {rev:rev, flows:flows}, 'memory');\nflow.set('CLU_stats', {added:added, updated:updated, carried:report.carried, unfilled:report.unfilled}, 'memory');\nvar base=flow.get('CLU_adminBase','memory')||'http://127.0.0.1:1880';\nvar h={'Node-RED-API-Version':'v2'}; var tok=flow.get('CLU_token','memory'); if(tok){ h['Authorization']='Bearer '+tok; }\nmsg.url=base+'/nodes'; msg.method='GET'; msg.headers=h; msg.payload='';\nreturn [msg, null];\n",
+    "outputs": 2,
+    "x": 150,
+    "y": 1760,
+    "wires": [
+      [
+        "clu0051"
+      ],
+      [
+        "clu0049"
+      ]
+    ]
+  },
+  {
+    "id": "clu0047",
+    "type": "http request",
+    "z": "4158a6db1a01f479",
+    "name": "POST /flows (deploy)",
+    "method": "use",
+    "ret": "txt",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 150,
+    "y": 1800,
+    "wires": [
+      [
+        "clu0048"
+      ]
+    ]
+  },
+  {
+    "id": "clu0048",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "deploy result",
+    "func": "if(msg.statusCode>=200 && msg.statusCode<300){\n  var s=msg._stats||{};\n  if(s.rolledBack){\n    msg.payload='Rollback deployed: pre-update snapshot restored. Flows restart now.';\n  } else {\n    msg.payload='Update deployed: '+(s.added||0)+' added, '+(s.updated||0)+' updated, '+(s.carried||0)+' local value(s) kept.';\n    if(s.unfilled && s.unfilled.length){\n      msg.payload+=' UNFILLED placeholder(s) in '+s.unfilled.length+' node(s) - fill by hand: '+s.unfilled.slice(0,5).map(function(u){return u.name;}).join(', ')+(s.unfilled.length>5?', ...':'')+'.';\n    }\n    msg.payload+=' Flows restart now. (Use [Rollback last update] to undo.)';\n  }\n  return [msg, null];\n}\nreturn [null, { payload:'Deploy failed (status '+msg.statusCode+'). Nothing was changed on conflict (409).', topic:'CLU error' } ];\n",
+    "outputs": 2,
+    "x": 150,
+    "y": 1840,
+    "wires": [
+      [
+        "clu0049"
+      ],
+      [
+        "clu0049"
+      ]
+    ]
+  },
+  {
+    "id": "clu0049",
+    "type": "ui_toast",
+    "z": "4158a6db1a01f479",
+    "name": "CLU update result",
+    "position": "top right",
+    "displayTime": "5",
+    "x": 150,
+    "y": 1880,
+    "wires": []
+  },
+  {
+    "id": "clu0051",
+    "type": "http request",
+    "z": "4158a6db1a01f479",
+    "name": "GET /nodes (palette pre-flight)",
+    "method": "use",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "authType": "",
+    "x": 150,
+    "y": 1900,
+    "wires": [
+      [
+        "clu0052"
+      ]
+    ]
+  },
+  {
+    "id": "clu0052",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "palette check + snapshot + prep POST",
+    "func": "var merged=flow.get('CLU_merged','memory');\nif(msg.statusCode!==200 || !Array.isArray(msg.payload)){ return [null,{payload:'Palette pre-flight failed (status '+msg.statusCode+'). Deploy aborted.',topic:'CLU error'}]; }\nvar types={}; for(var i=0;i<msg.payload.length;i++){ var m=msg.payload[i]; var ts=m.types||m.nodes||[]; for(var j=0;j<ts.length;j++){ types[ts[j]]=1; } if(Array.isArray(m.nodes)){ for(var k=0;k<m.nodes.length;k++){ var nt=(m.nodes[k]&&m.nodes[k].types)||[]; for(var l=0;l<nt.length;l++){ types[nt[l]]=1; } } } }\nvar tab=flow.get('CLU_newTab','memory'); var missing=[];\nfor(var k2=0;k2<tab.length;k2++){ var t=tab[k2].type;\n  // 'tab' and 'group' are editor constructs, never registered palette types\n  if(t==='tab'||t==='group'){ continue; }\n  if(!types[t]){ missing.push(t+' ('+(tab[k2].name||tab[k2].id)+')'); } }\nif(missing.length){ return [null,{payload:'Refused: node type(s) not in palette: '+missing.join(', ')+'. Deploy aborted.',topic:'CLU error'}]; }\nvar base=flow.get('CLU_adminBase','memory')||'http://127.0.0.1:1880';\nvar h={'Node-RED-API-Version':'v2','Content-Type':'application/json'}; var tok=flow.get('CLU_token','memory'); if(tok){ h['Authorization']='Bearer '+tok; }\nmsg.url=base+'/flows'; msg.method='POST'; msg.headers=h;\nmsg.payload=JSON.stringify({rev:merged.rev, flows:merged.flows});\nmsg._stats=flow.get('CLU_stats','memory')||{};\nreturn [msg, null];\n",
+    "outputs": 2,
+    "x": 150,
+    "y": 1940,
+    "wires": [
+      [
+        "clu0047"
+      ],
+      [
+        "clu0049"
+      ]
+    ]
+  },
+  {
+    "id": "clu0060",
+    "type": "ui_button",
+    "z": "4158a6db1a01f479",
+    "name": "Rollback last update",
+    "group": "a2e65bc36447190d",
+    "format": "{{msg.payload}}",
+    "payload": "rollback",
+    "payloadType": "str",
+    "topic": "rollback",
+    "x": 150,
+    "y": 1980,
+    "wires": [
+      [
+        "clu0061"
+      ]
+    ]
+  },
+  {
+    "id": "clu0061",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "prep rollback POST",
+    "func": "var snap=flow.get('CLU_previous','memory');\nif(!snap || !snap.flows){ return [{payload:'No snapshot available. Nothing to roll back to.',topic:'CLU error'}]; }\nvar base=flow.get('CLU_adminBase','memory')||'http://127.0.0.1:1880';\nvar h={'Node-RED-API-Version':'v2','Content-Type':'application/json'}; var tok=flow.get('CLU_token','memory'); if(tok){ h['Authorization']='Bearer '+tok; }\nmsg.url=base+'/flows'; msg.method='POST'; msg.headers=h;\nmsg.payload=JSON.stringify({rev:snap.rev, flows:snap.flows});\nmsg._stats={rolledBack:true};\nreturn [msg];\n",
+    "outputs": 1,
+    "x": 150,
+    "y": 2020,
+    "wires": [
+      [
+        "clu0047"
+      ]
+    ]
+  },
+  {
+    "id": "clu0062",
+    "type": "catch",
+    "z": "4158a6db1a01f479",
+    "name": "Catch: HTTP errors",
+    "scope": [
+      "clu0011",
+      "clu0041",
+      "clu0043",
+      "clu0045",
+      "clu0047",
+      "clu0051"
+    ],
+    "uncaught": false,
+    "x": 150,
+    "y": 2060,
+    "wires": [
+      [
+        "clu0063"
+      ]
+    ]
+  },
+  {
+    "id": "clu0063",
+    "type": "function",
+    "z": "4158a6db1a01f479",
+    "name": "Catch: report updater HTTP errors",
+    "func": "// v0.5.1: turns updater HTTP failures (connection refused, timeout, DNS) into a\n// toast instead of letting the phase machine stall silently. Fed by clu0062,\n// which is scoped to the updater's six http nodes. Nothing was deployed when\n// this fires; press [Update from GitHub] to retry.\nvar e = msg.error || {};\nvar src = (e.source && (e.source.name || e.source.id)) || 'an updater http node';\nmsg.payload = 'Updater HTTP error in \"' + src + '\": ' + (e.message || 'unknown error') + ' Nothing was deployed. Press [Update from GitHub] to retry.';\nmsg.topic = 'CLU error';\nreturn msg;",
+    "outputs": 1,
+    "noerr": 0,
+    "x": 150,
+    "y": 2100,
+    "wires": [
+      [
+        "clu0049"
+      ]
+    ]
+  }
+]
